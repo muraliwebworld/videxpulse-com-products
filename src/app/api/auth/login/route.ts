@@ -32,11 +32,15 @@ export async function POST(req: NextRequest) {
     };
     const token = await signSession(user);
 
+    const isHttps =
+      req.headers.get('x-forwarded-proto')?.split(',')[0].trim() === 'https' ||
+      req.nextUrl.protocol === 'https:';
+
     const res = NextResponse.json({ user });
     res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: isHttps,
       path: '/',
       maxAge: 60 * 60 * 24 * 7,
     });
