@@ -28,6 +28,8 @@ export function AdminBuildsClient() {
   const [builds, setBuilds] = useState<BuildRow[]>([]);
   const [downloads, setDownloads] = useState<DownloadRow[]>([]);
   const [usersCount, setUsersCount] = useState(0);
+  const [registrationEnabled, setRegistrationEnabled] = useState(true);
+  const [togglingReg, setTogglingReg] = useState(false);
   const [version, setVersion] = useState('');
   const [notes, setNotes] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -35,12 +37,41 @@ export function AdminBuildsClient() {
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
-    const res = await fetch('/api/admin/builds');
-    if (res.ok) {
-      const data = await res.json();
+    const [buildsRes, settingsRes] = await Promise.all([
+      fetch('/api/admin/builds'),
+      fetch('/api/admin/settings'),
+    ]);
+    if (buildsRes.ok) {
+      const data = await buildsRes.json();
       setBuilds(data.builds || []);
       setDownloads(data.downloads || []);
       setUsersCount(data.users_count || 0);
+    }
+    if (settingsRes.ok) {
+      const sData = await settingsRes.json();
+      setRegistrationEnabled(Boolean(sData.registration_enabled));
+    }
+  };
+
+  const toggleRegistration = async () => {
+    setTogglingReg(true);
+    setMsg('');
+    try {
+      const nextValue = !registrationEnabled;
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ registration_enabled: nextValue }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setRegistrationEnabled(Boolean(data.registration_enabled));
+        setMsg(`Public registration ${data.registration_enabled ? 'enabled' : 'disabled'}.`);
+      } else {
+        setMsg('Failed to update registration setting.');
+      }
+    } finally {
+      setTogglingReg(false);
     }
   };
 
@@ -91,8 +122,30 @@ export function AdminBuildsClient() {
             Upload Control Panel build files securely to <code className="text-indigo-300">/app/data/builds/</code>. Only logged-in users can download.
           </p>
         </div>
-        <div className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-300">
-          Registered Users: <strong className="text-white">{usersCount}</strong>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-300 flex items-center gap-3">
+            <span>
+              Public Registration:{' '}
+              <strong className={registrationEnabled ? 'text-emerald-400' : 'text-amber-400'}>
+                {registrationEnabled ? 'Enabled' : 'Disabled'}
+              </strong>
+            </span>
+            <button
+              type="button"
+              disabled={togglingReg}
+              onClick={toggleRegistration}
+              className={`px-2.5 py-1 rounded-md font-medium transition disabled:opacity-50 ${
+                registrationEnabled
+                  ? 'bg-amber-600/20 text-amber-300 border border-amber-500/30 hover:bg-amber-600/30'
+                  : 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30'
+              }`}
+            >
+              {togglingReg ? 'Saving...' : registrationEnabled ? 'Disable' : 'Enable'}
+            </button>
+          </div>
+          <div className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-300">
+            Registered Users: <strong className="text-white">{usersCount}</strong>
+          </div>
         </div>
       </div>
 

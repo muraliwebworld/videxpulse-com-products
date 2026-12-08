@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Shield } from 'lucide-react';
 
@@ -10,6 +10,14 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [registrationEnabled, setRegistrationEnabled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    fetch('/api/auth/registration-status')
+      .then((res) => (res.ok ? res.json() : { registration_enabled: true }))
+      .then((data) => setRegistrationEnabled(Boolean(data.registration_enabled)))
+      .catch(() => setRegistrationEnabled(true));
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +47,17 @@ export default function RegisterPage() {
           <h1 className="text-xl font-bold text-white">Create VidexPulse Account</h1>
           <p className="text-xs text-slate-400">Register to download the Web Hosting Control Panel</p>
         </div>
+
+        {registrationEnabled === false && (
+          <div className="text-xs text-amber-300 bg-amber-950/60 border border-amber-500/40 rounded-lg px-3 py-3 text-center space-y-2">
+            <p>Public registration is currently disabled by the administrator.</p>
+            <p>
+              <Link href="/login" className="text-indigo-400 hover:underline font-medium">
+                Sign in instead →
+              </Link>
+            </p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>

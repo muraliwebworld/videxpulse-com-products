@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, Lock, ShieldCheck, X } from 'lucide-react';
 import type { SessionUser } from '@/lib/auth';
 
@@ -20,12 +20,26 @@ export function ControlPanelDownloadButton({
 }) {
   const [user, setUser] = useState<SessionUser | null>(initialUser);
   const [modalOpen, setModalOpen] = useState(false);
+  const [registrationEnabled, setRegistrationEnabled] = useState(true);
   const [mode, setMode] = useState<'register' | 'login'>('register');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/auth/registration-status')
+      .then((res) => (res.ok ? res.json() : { registration_enabled: true }))
+      .then((data) => {
+        const enabled = Boolean(data.registration_enabled);
+        setRegistrationEnabled(enabled);
+        if (!enabled) {
+          setMode('login');
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const triggerDownload = () => {
     window.location.href = '/api/builds/latest/download';
@@ -113,22 +127,28 @@ export function ControlPanelDownloadButton({
               </button>
             </div>
 
-            <div className="flex bg-slate-950 border border-slate-800 rounded-lg p-1 text-xs">
-              <button
-                type="button"
-                onClick={() => { setMode('register'); setError(''); }}
-                className={`flex-1 py-1.5 rounded-md font-medium ${mode === 'register' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
-              >
-                Create Account
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMode('login'); setError(''); }}
-                className={`flex-1 py-1.5 rounded-md font-medium ${mode === 'login' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
-              >
-                Already Registered? Sign In
-              </button>
-            </div>
+            {registrationEnabled ? (
+              <div className="flex bg-slate-950 border border-slate-800 rounded-lg p-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => { setMode('register'); setError(''); }}
+                  className={`flex-1 py-1.5 rounded-md font-medium ${mode === 'register' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                >
+                  Create Account
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setMode('login'); setError(''); }}
+                  className={`flex-1 py-1.5 rounded-md font-medium ${mode === 'login' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                >
+                  Already Registered? Sign In
+                </button>
+              </div>
+            ) : (
+              <div className="text-xs text-amber-300 bg-amber-950/60 border border-amber-500/40 rounded-lg px-3 py-2">
+                Public registration is currently disabled by the administrator. Sign in with an existing account to download.
+              </div>
+            )}
 
             <form onSubmit={handleAuth} className="space-y-3 text-xs">
               {mode === 'register' && (

@@ -51,6 +51,11 @@ export function getDB(): DatabaseSync {
       ip TEXT NOT NULL DEFAULT '',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   // Sync admin account from environment variables whenever configured
@@ -69,4 +74,20 @@ export function getDB(): DatabaseSync {
 
   dbInstance = db;
   return db;
+}
+
+export function isRegistrationEnabled(): boolean {
+  const db = getDB();
+  const row = db.prepare(`SELECT value FROM settings WHERE key = 'registration_enabled'`).get() as
+    | { value: string }
+    | undefined;
+  if (!row) return true;
+  return row.value !== 'false';
+}
+
+export function setRegistrationEnabled(enabled: boolean): void {
+  const db = getDB();
+  db.prepare(
+    `INSERT INTO settings (key, value) VALUES ('registration_enabled', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+  ).run(enabled ? 'true' : 'false');
 }

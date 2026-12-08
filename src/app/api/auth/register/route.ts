@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { getDB } from '@/lib/db';
+import { getDB, isRegistrationEnabled } from '@/lib/db';
 import { SESSION_COOKIE, signSession } from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isRegistrationEnabled()) {
+      return NextResponse.json(
+        { error: 'Public registration is currently disabled by the administrator.' },
+        { status: 403 }
+      );
+    }
     const { name, email, password } = await req.json();
     const cleanEmail = String(email || '').toLowerCase().trim();
     const cleanName = String(name || '').trim();
