@@ -1,0 +1,21 @@
+services:
+  videxpulse-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATA_DIR: /app/data
+      SITE_URL: ${SITE_URL:-https://videxpulse.com}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-long-random-secret}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@videxpulse.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMeStrong123!}
+    volumes:
+      - videxpulse_data:/app/data
+
+volumes:
+  videxpulse_data:

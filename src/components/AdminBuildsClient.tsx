@@ -1,0 +1,220 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { Download, Trash2, Upload } from 'lucide-react';
+
+interface BuildRow {
+  id: number;
+  version: string;
+  filename: string;
+  size_bytes: number;
+  sha256: string;
+  notes: string;
+  is_latest: number;
+  uploaded_by: string;
+  created_at: string;
+}
+
+interface DownloadRow {
+  id: number;
+  user_email: string;
+  ip: string;
+  version: string;
+  filename: string;
+  created_at: string;
+}
+
+export function AdminBuildsClient() {
+  const [builds, setBuilds] = useState<BuildRow[]>([]);
+  const [downloads, setDownloads] = useState<DownloadRow[]>([]);
+  const [usersCount, setUsersCount] = useState(0);
+  const [version, setVersion] = useState('');
+  const [notes, setNotes] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const load = async () => {
+    const res = await fetch('/api/admin/builds');
+    if (res.ok) {
+      const data = await res.json();
+      setBuilds(data.builds || []);
+      setDownloads(data.downloads || []);
+      setUsersCount(data.users_count || 0);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!file || !version) return;
+    setBusy(true);
+    setMsg('');
+    try {
+      const fd = new FormData();
+      fd.append('version', version);
+      fd.append('notes', notes);
+      fd.append('file', file);
+      const res = await fetch('/api/admin/builds', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        setMsg(`Uploaded build ${data.build.version} (${data.build.filename}).`);
+        setVersion('');
+        setNotes('');
+        setFile(null);
+        await load();
+      } else {
+        setMsg(`Upload failed: ${data.error}`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteBuild = async (id: number) => {
+    const res = await fetch(`/api/admin/builds?id=${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setMsg('Build deleted.');
+      await load();
+    }
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white">VidexPulse Admin — Build Releases</h1>
+          <p className="text-xs text-slate-400">
+            Upload Control Panel build files securely to <code className="text-indigo-300">/app/data/builds/</code>. Only logged-in users can download.
+          </p>
+        </div>
+        <div className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-300">
+          Registered Users: <strong className="text-white">{usersCount}</strong>
+        </div>
+      </div>
+
+      <form onSubmit={handleUpload} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs">
+        <h2 className="text-sm font-semibold text-white">Upload New Control Panel Build</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-slate-400 mb-1">Version</label>
+            <input
+              type="text"
+              required
+              placeholder="v0.2.0"
+              value={version}
+              onChange={(e) => setVersion(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-400 mb-1">Release Notes (optional)</label>
+            <input
+              type="text"
+              placeholder="Added TOTP 2FA, Trivy & Native Apps"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-400 mb-1">Build Binary / Archive</label>
+            <input
+              type="file"
+              required
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="w-full text-slate-300"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold disabled:opacity-50"
+        >
+          <Upload className="w-4 h-4" />
+          <span>{busy ? 'Uploading...' : 'Upload & Set as Latest'}</span>
+        </button>
+
+        {msg && <p className="text-indigo-300">{msg}</p>}
+      </form>
+
+      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-800 text-xs font-semibold text-slate-300">
+          Uploaded Builds
+        </div>
+        <table className="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr className="border-b border-slate-800 bg-slate-950/60 text-slate-400 uppercase text-[11px]">
+              <th className="py-2.5 px-4">Version</th>
+              <th className="py-2.5 px-4">Filename</th>
+              <th className="py-2.5 px-4">Size</th>
+              <th className="py-2.5 px-4">SHA-256</th>
+              <th className="py-2.5 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800/70">
+            {builds.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-6 text-center text-slate-500">No builds uploaded yet.</td>
+              </tr>
+            ) : (
+              builds.map((b) => (
+                <tr key={b.id} className="hover:bg-slate-800/40">
+                  <td className="py-2.5 px-4 font-mono text-white">
+                    {b.version} {b.is_latest ? <span className="ml-1 text-[10px] text-emerald-400">(latest)</span> : null}
+                  </td>
+                  <td className="py-2.5 px-4 font-mono text-slate-300">{b.filename}</td>
+                  <td className="py-2.5 px-4 text-slate-400">{(b.size_bytes / (1024 * 1024)).toFixed(2)} MB</td>
+                  <td className="py-2.5 px-4 font-mono text-slate-500">{b.sha256.slice(0, 16)}…</td>
+                  <td className="py-2.5 px-4 text-right">
+                    <button onClick={() => deleteBuild(b.id)} className="text-slate-400 hover:text-rose-400 p-1">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-2">
+          <Download className="w-4 h-4 text-indigo-400" />
+          <span>Recent Customer Downloads</span>
+        </div>
+        <table className="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr className="border-b border-slate-800 bg-slate-950/60 text-slate-400 uppercase text-[11px]">
+              <th className="py-2.5 px-4">Customer Email</th>
+              <th className="py-2.5 px-4">Version</th>
+              <th className="py-2.5 px-4">IP</th>
+              <th className="py-2.5 px-4">Timestamp</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800/70">
+            {downloads.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="py-6 text-center text-slate-500">No downloads recorded yet.</td>
+              </tr>
+            ) : (
+              downloads.map((d) => (
+                <tr key={d.id} className="hover:bg-slate-800/40">
+                  <td className="py-2.5 px-4 text-white">{d.user_email}</td>
+                  <td className="py-2.5 px-4 font-mono text-indigo-300">{d.version}</td>
+                  <td className="py-2.5 px-4 font-mono text-slate-400">{d.ip}</td>
+                  <td className="py-2.5 px-4 text-slate-400">{d.created_at}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
