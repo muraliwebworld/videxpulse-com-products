@@ -21,6 +21,9 @@ export async function POST(req: NextRequest) {
       | undefined;
 
     if (!row || !bcrypt.compareSync(plainPass, row.password_hash)) {
+      console.warn(
+        `[auth/login] Failed login for ${cleanEmail}: ${!row ? 'user not found' : 'password mismatch'}`
+      );
       return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
     }
 

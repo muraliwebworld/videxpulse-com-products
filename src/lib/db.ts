@@ -59,7 +59,10 @@ export function getDB(): DatabaseSync {
   `);
 
   // Sync admin account from environment variables whenever configured
-  const adminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+  const adminEmail = (process.env.ADMIN_EMAIL || '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .toLowerCase();
   const adminPass = process.env.ADMIN_PASSWORD || '';
   if (adminEmail && adminPass) {
     const hash = bcrypt.hashSync(adminPass, 10);
@@ -77,6 +80,16 @@ export function getDB(): DatabaseSync {
 }
 
 export function isRegistrationEnabled(): boolean {
+  const envVal = (process.env.REGISTRATION_ENABLED || '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .toLowerCase();
+  if (envVal === 'false' || envVal === '0' || envVal === 'no') {
+    return false;
+  }
+  if (envVal === 'true' || envVal === '1' || envVal === 'yes') {
+    return true;
+  }
   const db = getDB();
   const row = db.prepare(`SELECT value FROM settings WHERE key = 'registration_enabled'`).get() as
     | { value: string }
