@@ -11,9 +11,9 @@ services:
       PORT: 3000
       DATA_DIR: /app/data
       SITE_URL: ${SITE_URL:-https://videxpulse.com}
-      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-long-random-secret}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@videxpulse.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMeStrong123!}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
     volumes:
       - videxpulse_data:/app/data
 

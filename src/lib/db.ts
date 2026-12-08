@@ -53,17 +53,19 @@ export function getDB(): DatabaseSync {
     );
   `);
 
-  // Seed default admin if no admin exists
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@videxpulse.com').toLowerCase().trim();
-  const adminPass = process.env.ADMIN_PASSWORD || 'ChangeMeStrong123!';
-  const existing = db.prepare(`SELECT id FROM users WHERE email = ?`).get(adminEmail);
-  if (!existing) {
-    const hash = bcrypt.hashSync(adminPass, 10);
-    db.prepare(`INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')`).run(
-      'VidexPulse Admin',
-      adminEmail,
-      hash
-    );
+  // Seed default admin from environment variables if configured
+  const adminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+  const adminPass = process.env.ADMIN_PASSWORD || '';
+  if (adminEmail && adminPass) {
+    const existing = db.prepare(`SELECT id FROM users WHERE email = ?`).get(adminEmail);
+    if (!existing) {
+      const hash = bcrypt.hashSync(adminPass, 10);
+      db.prepare(`INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')`).run(
+        'VidexPulse Admin',
+        adminEmail,
+        hash
+      );
+    }
   }
 
   dbInstance = db;

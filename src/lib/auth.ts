@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 export const SESSION_COOKIE = 'videxpulse_session';
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.JWT_SECRET || 'dev-videxpulse-secret-change-in-production';
+  const secret = process.env.JWT_SECRET ?? '';
   return new TextEncoder().encode(secret);
 }
 
