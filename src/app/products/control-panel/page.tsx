@@ -25,11 +25,20 @@ export const metadata = buildMetadata({
 export default async function ControlPanelPage() {
   const user = await getCurrentUser();
   const db = getDB();
-  const latestBuild = db
+  const rawBuild = db
     .prepare(
       `SELECT version, filename, size_bytes, sha256 FROM builds WHERE product_slug = 'control-panel' ORDER BY is_latest DESC, id DESC LIMIT 1`
     )
     .get() as { version: string; filename: string; size_bytes: number; sha256: string } | undefined;
+
+  const latestBuild = rawBuild
+    ? {
+        version: String(rawBuild.version),
+        filename: String(rawBuild.filename),
+        size_bytes: Number(rawBuild.size_bytes),
+        sha256: String(rawBuild.sha256),
+      }
+    : null;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -56,7 +65,7 @@ export default async function ControlPanelPage() {
           A single-binary Go daemon that bridges traditional hosting (Nginx, PHP/Joomla/WordPress, Node.js, MariaDB + phpMyAdmin) with modern container and AI automation (Caddy Auto-SSL, Docker Compose, n8n workflows, Ollama/OpenRouter MCP, CrowdSec, and Trivy)—without heavy PHP/Laravel panel bloat.
         </p>
 
-        <ControlPanelDownloadButton initialUser={user} latestBuild={latestBuild || null} />
+        <ControlPanelDownloadButton initialUser={user} latestBuild={latestBuild} />
       </div>
 
       {/* Key Features */}
