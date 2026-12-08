@@ -53,19 +53,18 @@ export function getDB(): DatabaseSync {
     );
   `);
 
-  // Seed default admin from environment variables if configured
+  // Sync admin account from environment variables whenever configured
   const adminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
   const adminPass = process.env.ADMIN_PASSWORD || '';
   if (adminEmail && adminPass) {
-    const existing = db.prepare(`SELECT id FROM users WHERE email = ?`).get(adminEmail);
-    if (!existing) {
-      const hash = bcrypt.hashSync(adminPass, 10);
-      db.prepare(`INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')`).run(
-        'VidexPulse Admin',
-        adminEmail,
-        hash
-      );
-    }
+    const hash = bcrypt.hashSync(adminPass, 10);
+    db.prepare(`
+      INSERT INTO users (name, email, password_hash, role)
+      VALUES (?, ?, ?, 'admin')
+      ON CONFLICT(email) DO UPDATE SET
+        password_hash = excluded.password_hash,
+        role = 'admin'
+    `).run('VidexPulse Admin', adminEmail, hash);
   }
 
   dbInstance = db;

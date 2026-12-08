@@ -137,6 +137,7 @@ export function ControlPanelDownloadButton({
                   <input
                     type="text"
                     required
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="John Doe"
@@ -149,6 +150,7 @@ export function ControlPanelDownloadButton({
                 <input
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@domain.com"
@@ -161,6 +163,7 @@ export function ControlPanelDownloadButton({
                   type="password"
                   required
                   minLength={8}
+                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"

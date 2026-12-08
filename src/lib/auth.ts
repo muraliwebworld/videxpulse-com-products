@@ -1,11 +1,32 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export const SESSION_COOKIE = 'videxpulse_session';
 
+let cachedSecret: Uint8Array | null = null;
+
 function getSecretKey(): Uint8Array {
-  const secret = process.env.JWT_SECRET ?? '';
-  return new TextEncoder().encode(secret);
+  if (cachedSecret) return cachedSecret;
+  if (process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length > 0) {
+    cachedSecret = new TextEncoder().encode(process.env.JWT_SECRET.trim());
+    return cachedSecret;
+  }
+  const dataDir = process.env.DATA_DIR || path.join(process.cwd(), 'data');
+  const secretFile = path.join(dataDir, '.jwt_secret');
+  fs.mkdirSync(dataDir, { recursive: true });
+  let hex = '';
+  if (fs.existsSync(secretFile)) {
+    hex = fs.readFileSync(secretFile, 'utf8').trim();
+  }
+  if (!hex) {
+    hex = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(secretFile, hex, { mode: 0o600 });
+  }
+  cachedSecret = new TextEncoder().encode(hex);
+  return cachedSecret;
 }
 
 export interface SessionUser {
