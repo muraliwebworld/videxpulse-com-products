@@ -57,7 +57,7 @@ const DOC_SECTIONS: PanelDocSection[] = [
     steps: [
       'Choose Docker Image mode (enter App Name, Image, Host Port, Container Port) or docker-compose.yml mode.',
       'All stack files and persistent volumes are stored under /var/lib/vxpanel/stacks/<stack-name>/.',
-      'Use the Plesk-style action bar on each deployed card to open Files, Database, FTP Users, Logs, Domain Mapping, or SSL Upload.',
+      'Use the quick-action bar on each deployed card to open Files, Database, FTP Users, Logs, Domain Mapping, or SSL Upload.',
     ],
   },
   {
