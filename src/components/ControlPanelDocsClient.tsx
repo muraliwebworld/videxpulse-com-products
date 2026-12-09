@@ -169,8 +169,10 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Audit pending OS package updates (apt/dnf), SSH/firewall posture, and container CVEs using the Trivy vulnerability scanner.',
     steps: [
       'Trivy is installed automatically during panel setup (or click Install Trivy inside the scanner UI if absent).',
-      'Click Run Security & Update Scan to inspect findings and remediation hints.',
+      'Click Run Security & Update Scan to inspect findings (first run downloads the Trivy CVE DB and may take up to 60s).',
+      'To patch container CVEs, run "docker compose pull && docker compose up -d" in /var/lib/vxpanel/stacks/<stack>, or run "trivy image --ignore-unfixed --severity HIGH,CRITICAL <image>" to see which CVEs have an upstream fix.',
     ],
+    notes: 'Database and Redis containers are bound to the internal videxpulse_net network (never exposed publicly), and web containers listen only on 127.0.0.1 behind Caddy/Nginx and CrowdSec WAF.',
   },
   {
     id: 'backups',
