@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/products/demos/ios',
     '/products/plugins/videxpulse-push-pwa',
     '/products/plugins/push-notification-buddypress',
+    '/support',
     '/about',
     '/privacy-policy',
     '/terms-and-conditions',
