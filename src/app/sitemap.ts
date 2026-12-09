@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/products/control-panel',
     '/products/videxpulse-cloud',
     '/products/expense-tracker',
+    '/products/sdks',
     '/products/sdks/web',
     '/products/sdks/android',
     '/products/sdks/ios',

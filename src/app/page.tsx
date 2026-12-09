@@ -35,14 +35,15 @@ const PRODUCTS = [
   {
     href: '/products/control-panel',
     badge: 'Server & AI DevOps',
-    title: 'VidexPulse Web Hosting Control Panel with AI',
+    title: 'AI Web Hosting Control Panel',
     desc: 'Single-binary Go control panel for Ubuntu & AlmaLinux bridging Nginx/Caddy, PHP/Node, Docker, n8n workflows, CrowdSec, Trivy, and VidexPulse AI-Pilot.',
     icon: <Server className="w-6 h-6 text-indigo-400" />,
   },
   {
     href: '/products/videxpulse-cloud',
     badge: 'SaaS Cloud Platform',
-    title: 'VidexPulse Cloud (Push, PWA & App Builder)',
+    title: 'VidexPulse Cloud',
+    subtitle: '(Push, PWA & App Builder)',
     desc: '3-in-1 platform for multi-channel Push Notifications (Web Push, FCM, Android, iOS APNs), PWA Builder & Manifest Generator, and Website-to-Mobile App conversion.',
     icon: <Bell className="w-6 h-6 text-amber-400" />,
   },
@@ -87,8 +88,10 @@ export default function HomePage() {
             <Cpu className="w-3.5 h-3.5" />
             <span>The VidexPulse Software &amp; Cloud Ecosystem</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight">
-            AI-Native Server Control, Push &amp; PWA Cloud, and Privacy-First Apps
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight space-y-1">
+            <span className="block">AI Web Hosting Control Panel</span>
+            <span className="block text-indigo-300">Push &amp; PWA Cloud</span>
+            <span className="block">AI Expense Tracker App</span>
           </h1>
           <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto">
             From single-binary VPS hosting automation to multi-channel push notifications, developer SDKs, WordPress plugins, and mobile tools—built by VidexPulse.
@@ -132,7 +135,12 @@ export default function HomePage() {
                     {p.badge}
                   </span>
                 </div>
-                <h3 className="text-lg font-semibold text-white">{p.title}</h3>
+                <h3 className="text-lg font-semibold text-white leading-snug">
+                  <span className="block">{p.title}</span>
+                  {'subtitle' in p && p.subtitle && (
+                    <span className="block text-sm font-medium text-slate-300 mt-0.5">{p.subtitle}</span>
+                  )}
+                </h3>
                 <p className="text-xs text-slate-400 leading-relaxed">{p.desc}</p>
               </div>
               <div className="flex items-center gap-1.5 text-xs font-medium text-indigo-400 group-hover:translate-x-0.5 transition">

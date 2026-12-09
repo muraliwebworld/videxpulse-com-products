@@ -32,7 +32,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
           <Link href="/products/control-panel" className="hover:text-white transition">Control Panel</Link>
           <Link href="/products/videxpulse-cloud" className="hover:text-white transition">VidexPulse Cloud</Link>
           <Link href="/products/expense-tracker" className="hover:text-white transition">Expense Tracker</Link>
-          <Link href="/products/sdks/web" className="hover:text-white transition">SDKs</Link>
+          <Link href="/products/sdks" className="hover:text-white transition">SDKs</Link>
           <Link href="/products/plugins/videxpulse-push-pwa" className="hover:text-white transition">WP Plugins</Link>
           <Link href="/about" className="hover:text-white transition">About</Link>
         </nav>
@@ -92,7 +92,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
           <Link href="/products/control-panel" onClick={() => setOpen(false)} className="block py-1.5">Control Panel with AI</Link>
           <Link href="/products/videxpulse-cloud" onClick={() => setOpen(false)} className="block py-1.5">VidexPulse Cloud</Link>
           <Link href="/products/expense-tracker" onClick={() => setOpen(false)} className="block py-1.5">Expense Tracker</Link>
-          <Link href="/products/sdks/web" onClick={() => setOpen(false)} className="block py-1.5">SDKs</Link>
+          <Link href="/products/sdks" onClick={() => setOpen(false)} className="block py-1.5">SDKs</Link>
           <Link href="/products/plugins/videxpulse-push-pwa" onClick={() => setOpen(false)} className="block py-1.5">WordPress Plugins</Link>
           <Link href="/about" onClick={() => setOpen(false)} className="block py-1.5">About Us</Link>
           <div className="pt-2 border-t border-slate-800 flex gap-2">
