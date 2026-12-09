@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     '',
     '/products/control-panel',
+    '/products/control-panel/docs',
     '/products/videxpulse-cloud',
     '/products/expense-tracker',
     '/products/sdks',

@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { Server, ShieldCheck, Terminal, Workflow, Bot, Layers } from 'lucide-react';
 import { buildMetadata, SITE_URL } from '@/lib/seo';
 import { getCurrentUser } from '@/lib/auth';
@@ -66,6 +67,14 @@ export default async function ControlPanelPage() {
         </p>
 
         <ControlPanelDownloadButton initialUser={user} latestBuild={latestBuild} />
+        <div>
+          <Link
+            href="/products/control-panel/docs"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300 transition"
+          >
+            <span>Read Full Menu-by-Menu Documentation →</span>
+          </Link>
+        </div>
       </div>
 
       {/* Key Features */}
