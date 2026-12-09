@@ -2,11 +2,28 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, Shield, LogIn, LogOut, LayoutDashboard } from 'lucide-react';
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  Shield,
+  X,
+} from 'lucide-react';
 import type { SessionUser } from '@/lib/auth';
+
+const PRODUCT_LINKS = [
+  { href: '/products/control-panel', label: 'Control Panel', desc: 'AI Web Hosting Control Panel' },
+  { href: '/products/videxpulse-cloud', label: 'VidexPulse Cloud', desc: 'Push, PWA & App Builder' },
+  { href: '/products/expense-tracker', label: 'Expense Tracker', desc: 'Privacy-First Android App' },
+  { href: '/products/sdks', label: 'SDKs', desc: 'Web, Android, iOS & Demo Apps' },
+  { href: '/products/plugins/videxpulse-push-pwa', label: 'WP Plugins', desc: 'WordPress Push & BuddyPress' },
+];
 
 export function Navbar({ user }: { user: SessionUser | null }) {
   const [open, setOpen] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -16,32 +33,71 @@ export function Navbar({ user }: { user: SessionUser | null }) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <div className="h-9 w-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white text-sm">
             VP
           </div>
           <div>
             <span className="font-bold text-base tracking-tight text-white">VidexPulse</span>
-            <span className="hidden sm:inline-block ml-2 text-[11px] text-slate-400">
+            <span className="hidden lg:inline-block ml-2 text-[11px] text-slate-400">
               AI &amp; Cloud Products
             </span>
           </div>
         </Link>
 
+        {/* Desktop & Tablet Navigation */}
         <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
-          <Link href="/products/control-panel" className="hover:text-white transition">Control Panel</Link>
-          <Link href="/products/videxpulse-cloud" className="hover:text-white transition">VidexPulse Cloud</Link>
-          <Link href="/products/expense-tracker" className="hover:text-white transition">Expense Tracker</Link>
-          <Link href="/products/sdks" className="hover:text-white transition">SDKs</Link>
-          <Link href="/products/plugins/videxpulse-push-pwa" className="hover:text-white transition">WP Plugins</Link>
-          <Link href="/support" className="hover:text-white transition">Support</Link>
-          <Link href="/about" className="hover:text-white transition">About</Link>
+          <div
+            className="relative"
+            onMouseEnter={() => setProductsOpen(true)}
+            onMouseLeave={() => setProductsOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setProductsOpen((v) => !v)}
+              aria-expanded={productsOpen}
+              className="inline-flex items-center gap-1 py-2 hover:text-white transition"
+            >
+              <span>Products</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${productsOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {productsOpen && (
+              <div className="absolute left-0 top-full pt-1 w-64 z-50">
+                <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-2 space-y-1">
+                  {PRODUCT_LINKS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setProductsOpen(false)}
+                      className="block px-3 py-2 rounded-lg hover:bg-slate-800/80 transition"
+                    >
+                      <div className="text-xs font-semibold text-white">{item.label}</div>
+                      <div className="text-[11px] text-slate-400">{item.desc}</div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Link href="/community" className="hover:text-white transition">
+            Forum
+          </Link>
+          <Link href="/support" className="hover:text-white transition">
+            Support
+          </Link>
+          <Link href="/about" className="hover:text-white transition">
+            About Us
+          </Link>
         </nav>
 
-        <div className="hidden md:flex items-center gap-2.5 text-xs">
+        <div className="hidden md:flex items-center gap-2.5 text-xs shrink-0">
           {user ? (
             <>
-              <span className="text-slate-400">Hi, <strong className="text-white">{user.name}</strong></span>
+              <span className="hidden lg:inline text-slate-400">
+                Hi, <strong className="text-white">{user.name}</strong>
+              </span>
               {user.role === 'admin' && (
                 <Link
                   href="/admin"
@@ -88,27 +144,57 @@ export function Navbar({ user }: { user: SessionUser | null }) {
         </button>
       </div>
 
+      {/* Mobile Menu */}
       {open && (
-        <div className="md:hidden border-t border-slate-800 bg-slate-950 px-4 py-4 space-y-2 text-sm text-slate-300">
-          <Link href="/products/control-panel" onClick={() => setOpen(false)} className="block py-1.5">Control Panel with AI</Link>
-          <Link href="/products/videxpulse-cloud" onClick={() => setOpen(false)} className="block py-1.5">VidexPulse Cloud</Link>
-          <Link href="/products/expense-tracker" onClick={() => setOpen(false)} className="block py-1.5">Expense Tracker</Link>
-          <Link href="/products/sdks" onClick={() => setOpen(false)} className="block py-1.5">SDKs</Link>
-          <Link href="/products/plugins/videxpulse-push-pwa" onClick={() => setOpen(false)} className="block py-1.5">WordPress Plugins</Link>
-          <Link href="/support" onClick={() => setOpen(false)} className="block py-1.5">Support</Link>
-          <Link href="/about" onClick={() => setOpen(false)} className="block py-1.5">About Us</Link>
+        <div className="md:hidden border-t border-slate-800 bg-slate-950 px-4 py-4 space-y-3 text-sm text-slate-300">
+          <div className="space-y-1">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Products
+            </div>
+            <div className="pl-2 space-y-1 border-l border-slate-800">
+              {PRODUCT_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="block py-1.5 text-slate-300 hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <Link href="/community" onClick={() => setOpen(false)} className="block py-1.5">
+            Forum
+          </Link>
+          <Link href="/support" onClick={() => setOpen(false)} className="block py-1.5">
+            Support
+          </Link>
+          <Link href="/about" onClick={() => setOpen(false)} className="block py-1.5">
+            About Us
+          </Link>
+
           <div className="pt-2 border-t border-slate-800 flex gap-2">
             {user ? (
               <>
                 {user.role === 'admin' && (
-                  <Link href="/admin" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs">Admin</Link>
+                  <Link href="/admin" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs">
+                    Admin
+                  </Link>
                 )}
-                <button onClick={handleLogout} className="px-3 py-1.5 rounded bg-slate-800 text-white text-xs">Sign Out</button>
+                <button onClick={handleLogout} className="px-3 py-1.5 rounded bg-slate-800 text-white text-xs">
+                  Sign Out
+                </button>
               </>
             ) : (
               <>
-                <Link href="/login" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-slate-800 text-white text-xs">Sign In</Link>
-                <Link href="/register" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs">Register</Link>
+                <Link href="/login" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-slate-800 text-white text-xs">
+                  Sign In
+                </Link>
+                <Link href="/register" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs">
+                  Register
+                </Link>
               </>
             )}
           </div>

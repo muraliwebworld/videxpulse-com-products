@@ -93,7 +93,87 @@ export function getDB(): DatabaseSync {
     );
 
     CREATE INDEX IF NOT EXISTS support_comments_ticket_idx ON support_ticket_comments(ticket_id, created_at ASC);
+
+    CREATE TABLE IF NOT EXISTS forum_topics (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT UNIQUE NOT NULL,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      color TEXT NOT NULL DEFAULT 'indigo',
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      is_active BOOLEAN NOT NULL DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS forum_posts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      topic_id INTEGER NOT NULL REFERENCES forum_topics(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      author_name TEXT NOT NULL,
+      author_role TEXT NOT NULL DEFAULT 'user',
+      title TEXT NOT NULL DEFAULT '',
+      content TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS forum_posts_topic_idx ON forum_posts(topic_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS forum_post_likes (
+      post_id INTEGER NOT NULL REFERENCES forum_posts(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (post_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS forum_replies (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      post_id INTEGER NOT NULL REFERENCES forum_posts(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      author_name TEXT NOT NULL,
+      author_role TEXT NOT NULL DEFAULT 'user',
+      content TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS forum_replies_post_idx ON forum_replies(post_id, created_at ASC);
   `);
+
+  // Seed default community forum topics if empty
+  const topicCountRow = db.prepare(`SELECT COUNT(*) as total FROM forum_topics`).get() as { total: number };
+  if (Number(topicCountRow?.total || 0) === 0) {
+    const insertTopic = db.prepare(
+      `INSERT INTO forum_topics (slug, name, description, color, sort_order, is_active) VALUES (?, ?, ?, ?, ?, 1)`
+    );
+    insertTopic.run(
+      'control-panel',
+      'AI Control Panel',
+      'Discussions, installation tips, Docker/native apps, and AI-Pilot workflows for VidexPulse Web Hosting Control Panel.',
+      'indigo',
+      1
+    );
+    insertTopic.run(
+      'videxpulse-cloud',
+      'VidexPulse Cloud & SDKs',
+      'Web Push, FCM Android, APNs iOS, PWA Builder, and WordPress plugin integration discussions.',
+      'amber',
+      2
+    );
+    insertTopic.run(
+      'expense-tracker',
+      'Expense Tracker App',
+      'Feedback, feature ideas, and tips for the privacy-first VidexPulse Expense Tracker Android app.',
+      'emerald',
+      3
+    );
+    insertTopic.run(
+      'general',
+      'General Discussion',
+      'Announcements, showcase, and community Q&A across the VidexPulse ecosystem.',
+      'sky',
+      4
+    );
+  }
 
   // Sync admin account from environment variables whenever configured
   const adminEmail = (process.env.ADMIN_EMAIL || '')

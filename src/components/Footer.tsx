@@ -42,6 +42,7 @@ export function Footer() {
         <div className="space-y-2.5">
           <h3 className="font-semibold text-white uppercase tracking-wider text-[11px]">Company &amp; Legal</h3>
           <ul className="space-y-2">
+            <li><Link href="/community" className="hover:text-white transition">Community Forum</Link></li>
             <li><Link href="/support" className="hover:text-white transition">Support Center</Link></li>
             <li><Link href="/about" className="hover:text-white transition">About Us</Link></li>
             <li><Link href="/privacy-policy" className="hover:text-white transition">Privacy Policy</Link></li>
