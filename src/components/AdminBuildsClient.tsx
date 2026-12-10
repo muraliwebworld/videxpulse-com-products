@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Download, LifeBuoy, MessageSquare, Package, Trash2, Upload } from 'lucide-react';
+import { Download, LifeBuoy, MessageSquare, Package, Trash2, Upload, Users } from 'lucide-react';
 import { AdminSupportClient } from '@/components/AdminSupportClient';
 import { AdminForumTopicsClient } from '@/components/AdminForumTopicsClient';
+import { AdminUsersClient } from '@/components/AdminUsersClient';
 
 interface BuildRow {
   id: number;
@@ -30,7 +31,7 @@ export function AdminBuildsClient() {
   const [builds, setBuilds] = useState<BuildRow[]>([]);
   const [downloads, setDownloads] = useState<DownloadRow[]>([]);
   const [usersCount, setUsersCount] = useState(0);
-  const [activeTab, setActiveTab] = useState<'builds' | 'support' | 'topics'>('builds');
+  const [activeTab, setActiveTab] = useState<'builds' | 'support' | 'topics' | 'users'>('builds');
   const [registrationEnabled, setRegistrationEnabled] = useState(true);
   const [togglingReg, setTogglingReg] = useState(false);
   const [version, setVersion] = useState('');
@@ -189,12 +190,26 @@ export function AdminBuildsClient() {
           <MessageSquare className="w-3.5 h-3.5" />
           <span>Community Topics</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('users')}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-medium transition ${
+            activeTab === 'users'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white'
+          }`}
+        >
+          <Users className="w-3.5 h-3.5" />
+          <span>Customers &amp; Users</span>
+        </button>
       </div>
 
       {activeTab === 'support' ? (
         <AdminSupportClient />
       ) : activeTab === 'topics' ? (
         <AdminForumTopicsClient />
+      ) : activeTab === 'users' ? (
+        <AdminUsersClient />
       ) : (
         <>
       <form onSubmit={handleUpload} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs">

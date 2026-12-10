@@ -6,9 +6,12 @@ import { Fingerprint, KeyRound, LogIn, ShieldCheck } from 'lucide-react';
 import { getPasskeyAssertion, supportsPasskeys } from '@/lib/webauthn-client';
 
 export default function LoginPage() {
-  const [step, setStep] = useState<'credentials' | '2fa'>('credentials');
+  const [step, setStep] = useState<'credentials' | '2fa' | 'forgot' | 'reset'>('credentials');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [resetOtp, setResetOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
   const [pendingToken, setPendingToken] = useState('');
   const [totpEnrolled, setTotpEnrolled] = useState(true);
   const [hasPasskey, setHasPasskey] = useState(false);
@@ -117,6 +120,59 @@ export default function LoginPage() {
     }
   };
 
+  const handleSendResetOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    setInfoMsg('');
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Failed to send OTP.');
+        return;
+      }
+      setInfoMsg(data.message || 'OTP sent to your email.');
+      setStep('reset');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    setInfoMsg('');
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          otp: resetOtp,
+          new_password: newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Password reset failed.');
+        return;
+      }
+      setResetOtp('');
+      setNewPassword('');
+      setPassword('');
+      setInfoMsg(data.message || 'Password updated. Please sign in.');
+      setStep('credentials');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="max-w-md mx-auto px-4 py-14">
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
@@ -142,7 +198,20 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label className="block text-slate-400 mb-1">Password</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-slate-400">Password</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep('forgot');
+                      setError('');
+                      setInfoMsg('');
+                    }}
+                    className="text-[11px] text-indigo-400 hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <input
                   type="password"
                   required
@@ -153,6 +222,7 @@ export default function LoginPage() {
                 />
               </div>
 
+              {infoMsg && <p className="text-emerald-400">{infoMsg}</p>}
               {error && <p className="text-rose-400">{error}</p>}
 
               <button
@@ -189,6 +259,110 @@ export default function LoginPage() {
                 Register free
               </Link>
             </p>
+          </>
+        ) : step === 'forgot' ? (
+          <>
+            <div className="text-center space-y-1">
+              <h1 className="text-xl font-bold text-white">Reset Password via Email OTP</h1>
+              <p className="text-xs text-slate-400">
+                Enter your registered email address to receive a 6-digit verification code.
+              </p>
+            </div>
+
+            <form onSubmit={handleSendResetOtp} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1">Registered Email</label>
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-white"
+                />
+              </div>
+
+              {error && <p className="text-rose-400">{error}</p>}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold disabled:opacity-50"
+              >
+                {busy ? 'Sending OTP...' : 'Send Reset OTP'}
+              </button>
+            </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                setStep('credentials');
+                setError('');
+              }}
+              className="w-full text-center text-xs text-slate-400 hover:text-white"
+            >
+              ← Back to Sign In
+            </button>
+          </>
+        ) : step === 'reset' ? (
+          <>
+            <div className="text-center space-y-1">
+              <h1 className="text-xl font-bold text-white">Verify OTP &amp; Set New Password</h1>
+              <p className="text-xs text-slate-400">
+                Enter the 6-digit OTP sent to <strong className="text-white">{email}</strong>.
+              </p>
+            </div>
+
+            <form onSubmit={handleResetPassword} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1">6-Digit Email OTP</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  placeholder="123456"
+                  value={resetOtp}
+                  onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-center tracking-[0.35em] font-mono text-base"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-400 mb-1">New Password (min 8 chars)</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-white"
+                />
+              </div>
+
+              {infoMsg && <p className="text-emerald-400">{infoMsg}</p>}
+              {error && <p className="text-rose-400">{error}</p>}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold disabled:opacity-50"
+              >
+                {busy ? 'Resetting...' : 'Reset Password'}
+              </button>
+            </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                setStep('forgot');
+                setError('');
+              }}
+              className="w-full text-center text-xs text-slate-400 hover:text-white"
+            >
+              ← Resend OTP
+            </button>
           </>
         ) : (
           <>

@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
 
     const credRow = db
       .prepare(
-        `SELECT p.id, p.user_id, p.public_key_pem, p.counter, u.name, u.email, u.role
+        `SELECT p.id, p.user_id, p.public_key_pem, p.counter, u.name, u.email, u.role, u.status
          FROM passkey_credentials p
          JOIN users u ON u.id = p.user_id
          WHERE p.credential_id = ?`
@@ -40,11 +40,18 @@ export async function POST(req: NextRequest) {
           name: string;
           email: string;
           role: string;
+          status: string;
         }
       | undefined;
 
     if (!credRow) {
       return NextResponse.json({ error: 'Passkey is not registered on this site.' }, { status: 401 });
+    }
+    if (String(credRow.status || 'active') === 'suspended') {
+      return NextResponse.json(
+        { error: 'Your account has been suspended by an administrator.' },
+        { status: 403 }
+      );
     }
     if (chRow.user_id !== null && Number(chRow.user_id) !== Number(credRow.user_id)) {
       return NextResponse.json({ error: 'Passkey does not match the signing-in user.' }, { status: 403 });

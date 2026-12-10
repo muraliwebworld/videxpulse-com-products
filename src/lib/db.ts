@@ -28,8 +28,20 @@ export function getDB(): DatabaseSync {
       role TEXT NOT NULL DEFAULT 'user',
       totp_secret TEXT NOT NULL DEFAULT '',
       totp_enabled BOOLEAN NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'active',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS password_reset_otps (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      used BOOLEAN NOT NULL DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS password_reset_otps_email_idx ON password_reset_otps(email, created_at DESC);
 
     CREATE TABLE IF NOT EXISTS passkey_credentials (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -205,6 +217,11 @@ export function getDB(): DatabaseSync {
   }
   try {
     db.exec(`ALTER TABLE users ADD COLUMN totp_enabled BOOLEAN NOT NULL DEFAULT 0`);
+  } catch {
+    // column already exists
+  }
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'active'`);
   } catch {
     // column already exists
   }

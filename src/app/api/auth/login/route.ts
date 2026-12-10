@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     const db = getDB();
     const row = db
       .prepare(
-        `SELECT id, name, email, password_hash, role, totp_secret, totp_enabled FROM users WHERE email = ?`
+        `SELECT id, name, email, password_hash, role, status, totp_secret, totp_enabled FROM users WHERE email = ?`
       )
       .get(cleanEmail) as
       | {
@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
           email: string;
           password_hash: string;
           role: string;
+          status: string;
           totp_secret: string;
           totp_enabled: number;
         }
@@ -37,6 +38,12 @@ export async function POST(req: NextRequest) {
         `[auth/login] Failed login for ${cleanEmail}: ${!row ? 'user not found' : 'password mismatch'}`
       );
       return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
+    }
+    if (String(row.status || 'active') === 'suspended') {
+      return NextResponse.json(
+        { error: 'Your account has been suspended by an administrator.' },
+        { status: 403 }
+      );
     }
 
     const user = {

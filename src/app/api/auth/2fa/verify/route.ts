@@ -16,13 +16,19 @@ export async function POST(req: NextRequest) {
 
     const db = getDB();
     const row = db
-      .prepare(`SELECT id, name, email, role, totp_secret FROM users WHERE id = ?`)
+      .prepare(`SELECT id, name, email, role, status, totp_secret FROM users WHERE id = ?`)
       .get(pendingUser.id) as
-      | { id: number; name: string; email: string; role: string; totp_secret: string }
+      | { id: number; name: string; email: string; role: string; status: string; totp_secret: string }
       | undefined;
 
     if (!row || !row.totp_secret) {
       return NextResponse.json({ error: 'Authenticator is not configured.' }, { status: 400 });
+    }
+    if (String(row.status || 'active') === 'suspended') {
+      return NextResponse.json(
+        { error: 'Your account has been suspended by an administrator.' },
+        { status: 403 }
+      );
     }
 
     if (!verifyTotpCode(String(row.totp_secret), String(code || ''), 1)) {
