@@ -82,7 +82,7 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="border-b border-slate-800/80 bg-gradient-to-b from-indigo-950/30 via-slate-950 to-slate-950">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-6 text-center space-y-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-9 text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-medium">
             <Cpu className="w-3.5 h-3.5" />
             <span>The VidexPulse Software &amp; Cloud Ecosystem</span>
