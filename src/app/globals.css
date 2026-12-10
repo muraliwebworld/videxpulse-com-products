@@ -5,3 +5,7 @@
     @apply bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30;
   }
 }
+
+.h-16 {
+  height: calc(var(--spacing) * 16);
+}

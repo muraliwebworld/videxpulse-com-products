@@ -36,6 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className="dark">
+      <head>
+        <link id="site-favicon-link" rel="icon" type="image/x-icon" href="/favicon.ico" />
+      </head>
       <body className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
         <Navbar user={user} />
         <main className="flex-1">{children}</main>

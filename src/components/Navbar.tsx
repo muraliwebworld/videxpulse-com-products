@@ -33,13 +33,13 @@ export function Navbar({ user }: { user: SessionUser | null }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-[#edf2f9]/95 backdrop-blur text-slate-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-1.5 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3.5 shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand-logo.png"
             alt="VidexPulse"
-            className="h-11 w-auto object-contain"
+            className="h-16 w-auto object-contain"
           />
           <span className="hidden lg:inline-block text-xs font-medium text-slate-600">
             AI &amp; Cloud Products
