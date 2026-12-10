@@ -9,3 +9,9 @@
 .h-16 {
   height: calc(var(--spacing) * 16);
 }
+
+@media (min-width: 40rem) {
+    .sm\:py-6 {
+        padding-block: calc(var(--spacing) * 6);
+    }
+}
