@@ -34,19 +34,16 @@ export function Navbar({ user }: { user: SessionUser | null }) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-[#edf2f9]/95 backdrop-blur text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+        <Link href="/" className="flex items-center gap-3.5 shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand-logo.png"
             alt="VidexPulse"
-            className="h-9 w-auto object-contain"
+            className="h-11 w-auto object-contain"
           />
-          <div>
-            <span className="font-bold text-base tracking-tight text-[#122033]">VidexPulse</span>
-            <span className="hidden lg:inline-block ml-2 text-[11px] text-slate-600">
-              AI &amp; Cloud Products
-            </span>
-          </div>
+          <span className="hidden lg:inline-block text-xs font-medium text-slate-600">
+            AI &amp; Cloud Products
+          </span>
         </Link>
 
         {/* Desktop & Tablet Navigation */}

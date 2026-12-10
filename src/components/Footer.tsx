@@ -4,7 +4,7 @@ import Link from 'next/link';
 export function Footer() {
   return (
     <footer className="border-t border-slate-800/80 bg-slate-950 text-slate-400 text-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white text-xs">
@@ -54,7 +54,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-slate-200 bg-[#edf2f9] py-5 px-4 sm:px-6 text-center text-[11px] text-slate-700 font-medium">
+      <div className="border-t border-slate-200 bg-[#edf2f9] py-3.5 px-4 sm:px-6 text-center text-[11px] text-slate-700 font-medium">
         © {new Date().getFullYear()} VidexPulse. All rights reserved.
       </div>
     </footer>

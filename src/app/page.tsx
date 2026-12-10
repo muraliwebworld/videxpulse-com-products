@@ -80,10 +80,10 @@ const SDKS_AND_DEMOS = [
 
 export default function HomePage() {
   return (
-    <div className="space-y-20 pb-20">
+    <div>
       {/* Hero */}
       <section className="border-b border-slate-800/80 bg-gradient-to-b from-indigo-950/30 via-slate-950 to-slate-950">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 text-center space-y-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14 text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-medium">
             <Cpu className="w-3.5 h-3.5" />
             <span>The VidexPulse Software &amp; Cloud Ecosystem</span>
@@ -115,8 +115,8 @@ export default function HomePage() {
       </section>
 
       {/* Core Products Grid (Light Gray block matching header) */}
-      <section className="bg-[#edf2f9] border-y border-slate-200 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+      <section className="bg-[#edf2f9] border-t border-slate-200 py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="space-y-2">
             <h2 className="text-2xl font-bold text-[#122033]">Core Products &amp; Platforms</h2>
             <p className="text-sm text-slate-600">Production-grade software built for developers, agencies, and businesses.</p>
@@ -154,35 +154,37 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SDKs & Demo Apps */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Code2 className="w-6 h-6 text-indigo-400" />
-              <span>VidexPulse Cloud SDKs &amp; Reference Demo Apps</span>
-            </h2>
-            <p className="text-sm text-slate-400 mt-1">
-              Official open-source libraries and starter apps for Web, Android, and iOS.
-            </p>
-          </div>
-          <Link href="/products/videxpulse-cloud" className="text-xs font-medium text-indigo-400 hover:text-indigo-300">
-            Visit VidexPulse Cloud Overview →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {SDKS_AND_DEMOS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/40 rounded-xl p-4 space-y-2 transition"
-            >
-              <Smartphone className="w-4 h-4 text-indigo-400" />
-              <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-              <p className="text-xs text-slate-400">{item.sub}</p>
+      {/* SDKs & Demo Apps (Light Gray block matching Core Products) */}
+      <section className="bg-[#edf2f9] border-b border-slate-200 py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-bold text-[#122033] flex items-center gap-2">
+                <Code2 className="w-6 h-6 text-indigo-600" />
+                <span>VidexPulse Cloud SDKs &amp; Reference Demo Apps</span>
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                Official open-source libraries and starter apps for Web, Android, and iOS.
+              </p>
+            </div>
+            <Link href="/products/videxpulse-cloud" className="text-xs font-semibold text-indigo-600 hover:text-indigo-500">
+              Visit VidexPulse Cloud Overview →
             </Link>
-          ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {SDKS_AND_DEMOS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-400 shadow-sm rounded-xl p-4 space-y-2 transition"
+              >
+                <Smartphone className="w-4 h-4 text-indigo-600" />
+                <h3 className="text-sm font-semibold text-[#122033]">{item.title}</h3>
+                <p className="text-xs text-slate-600">{item.sub}</p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </div>
