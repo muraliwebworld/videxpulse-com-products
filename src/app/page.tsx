@@ -114,41 +114,43 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Core Products Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-white">Core Products &amp; Platforms</h2>
-          <p className="text-sm text-slate-400">Production-grade software built for developers, agencies, and businesses.</p>
-        </div>
+      {/* Core Products Grid (Light Gray block matching header) */}
+      <section className="bg-[#edf2f9] border-y border-slate-200 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold text-[#122033]">Core Products &amp; Platforms</h2>
+            <p className="text-sm text-slate-600">Production-grade software built for developers, agencies, and businesses.</p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {PRODUCTS.map((p) => (
-            <Link
-              key={p.href}
-              href={p.href}
-              className="bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/40 rounded-2xl p-6 flex flex-col justify-between space-y-5 transition group"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">{p.icon}</div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300">
-                    {p.badge}
-                  </span>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {PRODUCTS.map((p) => (
+              <Link
+                key={p.href}
+                href={p.href}
+                className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-400 shadow-sm rounded-2xl p-6 flex flex-col justify-between space-y-5 transition group"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-200">{p.icon}</div>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                      {p.badge}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-[#122033] leading-snug">
+                    <span className="block">{p.title}</span>
+                    {'subtitle' in p && p.subtitle && (
+                      <span className="block text-sm font-medium text-slate-600 mt-0.5">{p.subtitle}</span>
+                    )}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{p.desc}</p>
                 </div>
-                <h3 className="text-lg font-semibold text-white leading-snug">
-                  <span className="block">{p.title}</span>
-                  {'subtitle' in p && p.subtitle && (
-                    <span className="block text-sm font-medium text-slate-300 mt-0.5">{p.subtitle}</span>
-                  )}
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{p.desc}</p>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-indigo-400 group-hover:translate-x-0.5 transition">
-                <span>View Product &amp; Docs</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </Link>
-          ))}
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 group-hover:translate-x-0.5 transition">
+                  <span>View Product &amp; Docs</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -26,7 +26,30 @@ export function getDB(): DatabaseSync {
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'user',
+      totp_secret TEXT NOT NULL DEFAULT '',
+      totp_enabled BOOLEAN NOT NULL DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS passkey_credentials (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      credential_id TEXT UNIQUE NOT NULL,
+      public_key_pem TEXT NOT NULL,
+      counter INTEGER NOT NULL DEFAULT 0,
+      device_name TEXT NOT NULL DEFAULT 'Passkey',
+      transports_json TEXT NOT NULL DEFAULT '[]',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS passkey_creds_user_idx ON passkey_credentials(user_id);
+
+    CREATE TABLE IF NOT EXISTS webauthn_challenges (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER NULL,
+      purpose TEXT NOT NULL,
+      challenge TEXT NOT NULL,
+      expires_at INTEGER NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS builds (
@@ -173,6 +196,17 @@ export function getDB(): DatabaseSync {
       'sky',
       4
     );
+  }
+
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN totp_secret TEXT NOT NULL DEFAULT ''`);
+  } catch {
+    // column already exists
+  }
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN totp_enabled BOOLEAN NOT NULL DEFAULT 0`);
+  } catch {
+    // column already exists
   }
 
   // Sync admin account from environment variables whenever configured

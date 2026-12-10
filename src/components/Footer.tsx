@@ -47,13 +47,14 @@ export function Footer() {
             <li><Link href="/about" className="hover:text-white transition">About Us</Link></li>
             <li><Link href="/privacy-policy" className="hover:text-white transition">Privacy Policy</Link></li>
             <li><Link href="/terms-and-conditions" className="hover:text-white transition">Terms &amp; Conditions</Link></li>
+            <li><Link href="/profile" className="hover:text-white transition">My Profile &amp; 2FA</Link></li>
             <li><Link href="/login" className="hover:text-white transition">Customer Sign In</Link></li>
             <li><Link href="/register" className="hover:text-white transition">Create Account</Link></li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-slate-800/80 py-5 px-4 sm:px-6 text-center text-[11px] text-slate-500">
+      <div className="border-t border-slate-200 bg-[#edf2f9] py-5 px-4 sm:px-6 text-center text-[11px] text-slate-700 font-medium">
         © {new Date().getFullYear()} VidexPulse. All rights reserved.
       </div>
     </footer>

@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { getDB } from '@/lib/db';
-import { SESSION_COOKIE, signSession } from '@/lib/auth';
+import { signPending2FA } from '@/lib/auth';
+import { buildOtpAuthUri, generateTotpSecret } from '@/lib/totp';
+import { generateQrSvg } from '@/lib/qr';
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,9 +17,19 @@ export async function POST(req: NextRequest) {
 
     const db = getDB();
     const row = db
-      .prepare(`SELECT id, name, email, password_hash, role FROM users WHERE email = ?`)
+      .prepare(
+        `SELECT id, name, email, password_hash, role, totp_secret, totp_enabled FROM users WHERE email = ?`
+      )
       .get(cleanEmail) as
-      | { id: number; name: string; email: string; password_hash: string; role: string }
+      | {
+          id: number;
+          name: string;
+          email: string;
+          password_hash: string;
+          role: string;
+          totp_secret: string;
+          totp_enabled: number;
+        }
       | undefined;
 
     if (!row || !bcrypt.compareSync(plainPass, row.password_hash)) {
@@ -28,26 +40,47 @@ export async function POST(req: NextRequest) {
     }
 
     const user = {
-      id: row.id,
-      name: row.name,
-      email: row.email,
+      id: Number(row.id),
+      name: String(row.name),
+      email: String(row.email),
       role: (row.role === 'admin' ? 'admin' : 'user') as 'admin' | 'user',
     };
-    const token = await signSession(user);
 
-    const isHttps =
-      req.headers.get('x-forwarded-proto')?.split(',')[0].trim() === 'https' ||
-      req.nextUrl.protocol === 'https:';
+    const passkeyRow = db
+      .prepare(`SELECT COUNT(*) as total FROM passkey_credentials WHERE user_id = ?`)
+      .get(user.id) as { total: number };
+    const hasPasskey = Number(passkeyRow?.total || 0) > 0;
 
-    const res = NextResponse.json({ user });
-    res.cookies.set(SESSION_COOKIE, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: isHttps,
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
+    const pendingToken = await signPending2FA(user);
+    const totpEnrolled = Boolean(Number(row.totp_enabled || 0)) && Boolean(row.totp_secret);
+
+    if (!totpEnrolled) {
+      let secret = String(row.totp_secret || '').trim();
+      if (!secret) {
+        secret = generateTotpSecret();
+        db.prepare(`UPDATE users SET totp_secret = ? WHERE id = ?`).run(secret, user.id);
+      }
+      const otpUri = buildOtpAuthUri({ secret, email: user.email, issuer: 'VidexPulse' });
+      const qrSvg = generateQrSvg(otpUri, 200);
+
+      return NextResponse.json({
+        requires_2fa: true,
+        totp_enrolled: false,
+        has_passkey: hasPasskey,
+        pending_token: pendingToken,
+        setup_secret: secret,
+        setup_qr_svg: qrSvg,
+        user,
+      });
+    }
+
+    return NextResponse.json({
+      requires_2fa: true,
+      totp_enrolled: true,
+      has_passkey: hasPasskey,
+      pending_token: pendingToken,
+      user,
     });
-    return res;
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 500 });
   }

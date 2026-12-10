@@ -70,6 +70,10 @@ export function ControlPanelDownloadButton({
         setError(data.error || 'Authentication failed');
         return;
       }
+      if (data.requires_2fa) {
+        window.location.href = '/login';
+        return;
+      }
       setUser(data.user);
       setModalOpen(false);
       triggerDownload();

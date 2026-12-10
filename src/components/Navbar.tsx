@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Shield,
+  UserCircle,
   X,
 } from 'lucide-react';
 import type { SessionUser } from '@/lib/auth';
@@ -31,22 +32,25 @@ export function Navbar({ user }: { user: SessionUser | null }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-[#edf2f9]/95 backdrop-blur text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="h-9 w-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white text-sm">
-            VP
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand-logo.png"
+            alt="VidexPulse"
+            className="h-9 w-auto object-contain"
+          />
           <div>
-            <span className="font-bold text-base tracking-tight text-white">VidexPulse</span>
-            <span className="hidden lg:inline-block ml-2 text-[11px] text-slate-400">
+            <span className="font-bold text-base tracking-tight text-[#122033]">VidexPulse</span>
+            <span className="hidden lg:inline-block ml-2 text-[11px] text-slate-600">
               AI &amp; Cloud Products
             </span>
           </div>
         </Link>
 
         {/* Desktop & Tablet Navigation */}
-        <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
+        <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-700">
           <div
             className="relative"
             onMouseEnter={() => setProductsOpen(true)}
@@ -56,7 +60,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
               type="button"
               onClick={() => setProductsOpen((v) => !v)}
               aria-expanded={productsOpen}
-              className="inline-flex items-center gap-1 py-2 hover:text-white transition"
+              className="inline-flex items-center gap-1 py-2 hover:text-indigo-700 transition"
             >
               <span>Products</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${productsOpen ? 'rotate-180' : ''}`} />
@@ -64,16 +68,16 @@ export function Navbar({ user }: { user: SessionUser | null }) {
 
             {productsOpen && (
               <div className="absolute left-0 top-full pt-1 w-64 z-50">
-                <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-2 space-y-1">
+                <div className="bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1">
                   {PRODUCT_LINKS.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setProductsOpen(false)}
-                      className="block px-3 py-2 rounded-lg hover:bg-slate-800/80 transition"
+                      className="block px-3 py-2 rounded-lg hover:bg-slate-100 transition"
                     >
-                      <div className="text-xs font-semibold text-white">{item.label}</div>
-                      <div className="text-[11px] text-slate-400">{item.desc}</div>
+                      <div className="text-xs font-semibold text-slate-900">{item.label}</div>
+                      <div className="text-[11px] text-slate-500 font-normal">{item.desc}</div>
                     </Link>
                   ))}
                 </div>
@@ -81,23 +85,29 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             )}
           </div>
 
-          <Link href="/community" className="hover:text-white transition">
+          <Link href="/community" className="hover:text-indigo-700 transition">
             Forum
           </Link>
-          <Link href="/support" className="hover:text-white transition">
+          <Link href="/support" className="hover:text-indigo-700 transition">
             Support
           </Link>
-          <Link href="/about" className="hover:text-white transition">
+          <Link href="/about" className="hover:text-indigo-700 transition">
             About Us
           </Link>
         </nav>
 
-        <div className="hidden md:flex items-center gap-2.5 text-xs shrink-0">
+        <div className="hidden md:flex items-center gap-2 text-xs shrink-0">
           {user ? (
             <>
-              <span className="hidden lg:inline text-slate-400">
-                Hi, <strong className="text-white">{user.name}</strong>
-              </span>
+              <Link
+                href="/profile"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-medium"
+                title="My Profile & Security"
+              >
+                <UserCircle className="w-4 h-4 text-indigo-600" />
+                <span className="hidden lg:inline">{user.name}</span>
+                <span className="lg:hidden">Profile</span>
+              </Link>
               {user.role === 'admin' && (
                 <Link
                   href="/admin"
@@ -109,7 +119,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
               )}
               <button
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
@@ -119,9 +129,9 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             <>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-medium"
               >
-                <LogIn className="w-3.5 h-3.5" />
+                <LogIn className="w-3.5 h-3.5 text-indigo-600" />
                 <span>Sign In</span>
               </Link>
               <Link
@@ -137,7 +147,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
 
         <button
           onClick={() => setOpen((v) => !v)}
-          className="md:hidden p-2 text-slate-300 hover:text-white"
+          className="md:hidden p-2 text-slate-700 hover:text-slate-950"
           aria-label="Toggle Menu"
         >
           {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -146,18 +156,18 @@ export function Navbar({ user }: { user: SessionUser | null }) {
 
       {/* Mobile Menu */}
       {open && (
-        <div className="md:hidden border-t border-slate-800 bg-slate-950 px-4 py-4 space-y-3 text-sm text-slate-300">
+        <div className="md:hidden border-t border-slate-200 bg-[#edf2f9] px-4 py-4 space-y-3 text-sm text-slate-800">
           <div className="space-y-1">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Products
             </div>
-            <div className="pl-2 space-y-1 border-l border-slate-800">
+            <div className="pl-2 space-y-1 border-l border-slate-300">
               {PRODUCT_LINKS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="block py-1.5 text-slate-300 hover:text-white"
+                  className="block py-1.5 text-slate-800 hover:text-indigo-700 font-medium"
                 >
                   {item.label}
                 </Link>
@@ -165,34 +175,42 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             </div>
           </div>
 
-          <Link href="/community" onClick={() => setOpen(false)} className="block py-1.5">
+          <Link href="/community" onClick={() => setOpen(false)} className="block py-1.5 font-medium">
             Forum
           </Link>
-          <Link href="/support" onClick={() => setOpen(false)} className="block py-1.5">
+          <Link href="/support" onClick={() => setOpen(false)} className="block py-1.5 font-medium">
             Support
           </Link>
-          <Link href="/about" onClick={() => setOpen(false)} className="block py-1.5">
+          <Link href="/about" onClick={() => setOpen(false)} className="block py-1.5 font-medium">
             About Us
           </Link>
 
-          <div className="pt-2 border-t border-slate-800 flex gap-2">
+          <div className="pt-2 border-t border-slate-300 flex flex-wrap gap-2">
             {user ? (
               <>
+                <Link
+                  href="/profile"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-white border border-slate-300 text-slate-800 text-xs font-medium"
+                >
+                  <UserCircle className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>My Profile</span>
+                </Link>
                 {user.role === 'admin' && (
-                  <Link href="/admin" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs">
+                  <Link href="/admin" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs font-medium">
                     Admin
                   </Link>
                 )}
-                <button onClick={handleLogout} className="px-3 py-1.5 rounded bg-slate-800 text-white text-xs">
+                <button onClick={handleLogout} className="px-3 py-1.5 rounded bg-slate-200 text-slate-800 text-xs font-medium">
                   Sign Out
                 </button>
               </>
             ) : (
               <>
-                <Link href="/login" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-slate-800 text-white text-xs">
+                <Link href="/login" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-white border border-slate-300 text-slate-800 text-xs font-medium">
                   Sign In
                 </Link>
-                <Link href="/register" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs">
+                <Link href="/register" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs font-medium">
                   Register
                 </Link>
               </>

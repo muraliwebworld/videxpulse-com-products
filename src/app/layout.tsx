@@ -10,6 +10,10 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
+  },
   title: {
     default: 'VidexPulse — AI Control Panel, Push & PWA Cloud, SDKs & Mobile Apps',
     template: '%s | VidexPulse',
