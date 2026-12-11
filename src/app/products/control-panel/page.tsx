@@ -75,6 +75,14 @@ export default async function ControlPanelPage() {
             <span>Read Full Menu-by-Menu Documentation →</span>
           </Link>
         </div>
+
+        <div className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/60 shadow-2xl">
+          <img
+            src="/screenshots/control-panel/vxpanel-ai-apps.png"
+            alt="VidexPulse AI Web Hosting Control Panel Overview"
+            className="w-full h-auto object-cover"
+          />
+        </div>
       </div>
 
       {/* Key Features */}

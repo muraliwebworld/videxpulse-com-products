@@ -30,6 +30,8 @@ export interface PanelDocSection {
   summary: string;
   steps: string[];
   notes?: string;
+  screenshot?: string;
+  screenshotAlt?: string;
 }
 
 const DOC_SECTIONS: PanelDocSection[] = [
@@ -46,6 +48,22 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Select Caddy (Auto-SSL) for zero-config Let’s Encrypt certificates or Nginx, and toggle CrowdSec WAF protection per site.',
     ],
     notes: 'For HTTPS upstreams (such as proxying the panel itself on 127.0.0.1:8443), Caddy automatically enables TLS upstream transport.',
+    screenshot: '/screenshots/control-panel/vxpanel-websites-proxy.png',
+    screenshotAlt: 'Websites and Reverse Proxy management in VidexPulse Control Panel',
+  },
+  {
+    id: 'stacks-overview',
+    label: 'AI & App Stacks',
+    route: '/stacks',
+    badge: 'Stack Hub',
+    summary:
+      'Central hub for launching isolated Docker Compose stacks on the videxpulse_net bridge network: Custom Docker Apps, WordPress + Redis, n8n Automation, Ollama Local AI, and Qdrant Vector DB.',
+    steps: [
+      'Select any stack category from the AI & App Stacks overview or the left sidebar.',
+      'All deployments run asynchronously with a global top progress bar so you can navigate freely while containers start.',
+    ],
+    screenshot: '/screenshots/control-panel/vxpanel-ai-apps.png',
+    screenshotAlt: 'AI and App Stacks overview in VidexPulse Control Panel',
   },
   {
     id: 'stacks-custom',
@@ -59,6 +77,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'All stack files and persistent volumes are stored under /var/lib/vxpanel/stacks/<stack-name>/.',
       'Use the quick-action bar on each deployed card to open Files, Database, FTP Users, Logs, Domain Mapping, or SSL Upload.',
     ],
+    screenshot: '/screenshots/control-panel/vxpanel-custom-docker-apps.png',
+    screenshotAlt: 'Custom Docker Apps deployment in VidexPulse Control Panel',
   },
   {
     id: 'stacks-wordpress',
@@ -72,19 +92,50 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Watch the live deployment progress bar while MariaDB, Redis, and WordPress initialize.',
       'Map your domain in Websites & Proxy to 127.0.0.1:<host_port>. The mapped domain badge appears automatically on the stack card.',
     ],
+    screenshot: '/screenshots/control-panel/wordpress-redis-stacks.png',
+    screenshotAlt: 'WordPress and Redis multi-stack management in VidexPulse Control Panel',
   },
   {
-    id: 'stacks-ai',
-    label: 'AI & App Stacks → n8n, Ollama & Qdrant',
-    route: '/stacks/n8n  |  /stacks/ollama  |  /stacks/qdrant',
-    badge: 'AI & Automation',
+    id: 'stacks-n8n',
+    label: 'AI & App Stacks → n8n Automation',
+    route: '/stacks/n8n',
+    badge: 'Workflow Engine',
     summary:
-      'One-click deployment for n8n Automation (Lite SQLite or Redis Queue Mode), Ollama Local AI LLM inference, and Qdrant Vector Database.',
+      'Deploy n8n Automation in Lite mode (SQLite WAL for 1–2 GB VPS) or Queue mode (PostgreSQL + Redis + scalable workers).',
     steps: [
-      'Deploy n8n Lite for 1–2 GB RAM VPSs or n8n Queue Mode (Postgres + Redis + workers) for heavier workflows.',
-      'Deploy Ollama Local AI (8 GB+ RAM recommended) to run local models (Qwen, Gemma, Llama) wired to VXPanel MCP.',
-      'Deploy Qdrant Vector DB on 127.0.0.1:6333 / 6334 for RAG knowledge bases.',
+      'Select n8n Lite for compact VPS setups or n8n Queue Mode for parallel workflow execution.',
+      'Map a subdomain in Websites & Proxy to access the n8n editor over HTTPS and wire it to Events & n8n.',
     ],
+    screenshot: '/screenshots/control-panel/n8n-automation.png',
+    screenshotAlt: 'n8n Automation stack in VidexPulse Control Panel',
+  },
+  {
+    id: 'stacks-ollama',
+    label: 'AI & App Stacks → Ollama Local AI',
+    route: '/stacks/ollama',
+    badge: 'Local LLM',
+    summary:
+      'Run self-hosted LLM inference with Ollama wired directly to VidexPulse AI-Pilot and MCP diagnostics.',
+    steps: [
+      'Deploy Ollama Local AI (8 GB+ RAM recommended) and configure CPU thread limits if needed.',
+      'Pull local models such as Qwen, Gemma, or Llama and select Ollama inside the VidexPulse AI-Pilot drawer.',
+    ],
+    screenshot: '/screenshots/control-panel/ollama-local-run.png',
+    screenshotAlt: 'Ollama Local AI stack in VidexPulse Control Panel',
+  },
+  {
+    id: 'stacks-qdrant',
+    label: 'AI & App Stacks → Qdrant Vector DB',
+    route: '/stacks/qdrant',
+    badge: 'Vector Search',
+    summary:
+      'Deploy a high-speed Qdrant vector similarity database on 127.0.0.1:6333 (REST) and 6334 (gRPC) for RAG and AI knowledge bases.',
+    steps: [
+      'Click Deploy Qdrant Vector DB to launch the container with persistent storage under /var/lib/vxpanel/stacks/qdrant.',
+      'Connect your n8n AI agents or applications to Qdrant over the internal videxpulse_net network.',
+    ],
+    screenshot: '/screenshots/control-panel/qdrant-vector-db.png',
+    screenshotAlt: 'Qdrant Vector DB stack in VidexPulse Control Panel',
   },
   {
     id: 'native-apps',
@@ -111,6 +162,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Map a domain (e.g. pma.yourdomain.com → 127.0.0.1:8088) in Websites & Proxy to enable the direct Open phpMyAdmin button.',
       'Use Edit Password and Connection Info on any database card to manage credentials and host/port settings.',
     ],
+    screenshot: '/screenshots/control-panel/mariadb.png',
+    screenshotAlt: 'Databases and phpMyAdmin management in VidexPulse Control Panel',
   },
   {
     id: 'files',
@@ -123,6 +176,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Select a root directory or click Files from any deployed stack card to jump directly to its folder.',
       'Edit configuration files (such as docker-compose.yml, .env, or wp-config.php) with syntax-safe saving, or upload new assets.',
     ],
+    screenshot: '/screenshots/control-panel/filemanager.png',
+    screenshotAlt: 'File Manager in VidexPulse Control Panel',
   },
   {
     id: 'ftp',
@@ -136,6 +191,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Ensure TCP port 21 and passive port range 40000–40100 are allowed in your server firewall / cloud security group.',
       'Reset FTP passwords or delete FTP users at any time without affecting your website files.',
     ],
+    screenshot: '/screenshots/control-panel/ftp-account.png',
+    screenshotAlt: 'FTP Users management in VidexPulse Control Panel',
   },
   {
     id: 'ssl',
@@ -148,6 +205,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Inspect active certificate expiration dates across all configured domains.',
       'To use a commercial or Cloudflare Origin certificate, upload the PEM certificate and private key in the Custom SSL section.',
     ],
+    screenshot: '/screenshots/control-panel/ssl-tls-cert.png',
+    screenshotAlt: 'SSL Monitor and custom certificate upload in VidexPulse Control Panel',
   },
   {
     id: 'visitors',
@@ -173,6 +232,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'To patch container CVEs, run "docker compose pull && docker compose up -d" in /var/lib/vxpanel/stacks/<stack>, or run "trivy image --ignore-unfixed --severity HIGH,CRITICAL <image>" to see which CVEs have an upstream fix.',
     ],
     notes: 'Database and Redis containers are bound to the internal videxpulse_net network (never exposed publicly), and web containers listen only on 127.0.0.1 behind Caddy/Nginx and CrowdSec WAF.',
+    screenshot: '/screenshots/control-panel/vulnr-scanner.png',
+    screenshotAlt: 'Vulnerability and Trivy CVE Scanner in VidexPulse Control Panel',
   },
   {
     id: 'backups',
@@ -196,6 +257,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
     steps: [
       'Register an n8n webhook URL to automate Slack/Telegram/email notifications whenever server events occur.',
     ],
+    screenshot: '/screenshots/control-panel/event-bus-n8n.png',
+    screenshotAlt: 'Events and n8n webhook integration in VidexPulse Control Panel',
   },
   {
     id: 'users-profile',
@@ -233,6 +296,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Use Browser Terminal for direct CLI access without opening an external SSH client.',
       'Click VidexPulse AI-Pilot in the top bar to ask natural-language questions about RAM/CPU usage, Caddy/Nginx logs, or Docker containers.',
     ],
+    screenshot: '/screenshots/control-panel/browser-terminal.png',
+    screenshotAlt: 'Browser Terminal and VidexPulse AI-Pilot in VidexPulse Control Panel',
   },
 ];
 
@@ -240,9 +305,12 @@ function iconFor(id: string) {
   switch (id) {
     case 'sites':
       return <Globe className="w-4 h-4" />;
+    case 'stacks-overview':
     case 'stacks-custom':
     case 'stacks-wordpress':
-    case 'stacks-ai':
+    case 'stacks-n8n':
+    case 'stacks-ollama':
+    case 'stacks-qdrant':
       return <Layers className="w-4 h-4" />;
     case 'native-apps':
       return <Code2 className="w-4 h-4" />;
@@ -365,6 +433,19 @@ export function ControlPanelDocsClient() {
               {sec.notes && (
                 <div className="text-[11px] text-indigo-300 bg-indigo-950/30 border border-indigo-500/20 rounded-lg px-3 py-2">
                   <strong>Tip:</strong> {sec.notes}
+                </div>
+              )}
+
+              {sec.screenshot && (
+                <div className="pt-2">
+                  <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                    <img
+                      src={sec.screenshot}
+                      alt={sec.screenshotAlt || sec.label}
+                      className="w-full h-auto object-cover"
+                      loading="lazy"
+                    />
+                  </div>
                 </div>
               )}
             </section>
