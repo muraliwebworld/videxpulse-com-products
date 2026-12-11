@@ -120,7 +120,7 @@ export default async function ControlPanelPage() {
           <div>
             <h3 className="text-sm font-semibold text-white mb-1">2. Run the One-Line Bootstrap Installer</h3>
             <p className="mb-2">SSH into your server as root/sudo and run:</p>
-            <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-emerald-300 overflow-x-auto">{`curl -fsSL https://www.videxpulse.com/install.sh -o install.sh && sudo bash install.sh --with-nginx`}</pre>
+            <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-emerald-300 overflow-x-auto">{`curl -fsSL https://www.videxpulse.com/install-scripts/install.sh -o install.sh && sudo bash install.sh --with-nginx`}</pre>
             <p className="mt-2 text-slate-400">
               The installer automatically downloads the binary, verifies its SHA-256 checksum, and sets up Docker (<code className="text-indigo-300">videxpulse_net</code>), Caddy, optional Nginx, CrowdSec IPS, Trivy, UFW/Firewalld, SELinux booleans (AlmaLinux), and <code className="text-indigo-300">vxpanel.service</code>.
             </p>

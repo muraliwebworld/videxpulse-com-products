@@ -130,7 +130,7 @@ export function AdminBuildsClient() {
       const res = await fetch('/api/admin/builds', { method: 'POST', body: fd });
       const data = await res.json();
       if (res.ok) {
-        setMsg('Uploaded install.sh successfully (now live at /install.sh).');
+        setMsg('Uploaded install.sh successfully (now live at /install-scripts/install.sh).');
         setScriptFile(null);
         await load();
       } else {
@@ -296,7 +296,7 @@ export function AdminBuildsClient() {
           <div>
             <h2 className="text-sm font-semibold text-white">Upload <code className="text-indigo-300">install.sh</code> Bootstrap Script</h2>
             <p className="text-slate-400 mt-0.5">
-              Stored securely in <code className="text-indigo-300">/app/data/builds/install.sh</code> and served publicly via <code className="text-slate-200">GET /install.sh</code> for one-line <code className="text-slate-200">curl</code> installs.
+              Stored securely in <code className="text-indigo-300">/app/data/builds/install.sh</code> and served publicly via <code className="text-slate-200">GET /install-scripts/install.sh</code> for one-line <code className="text-slate-200">curl</code> installs.
             </p>
           </div>
           {installScript?.exists && (
@@ -372,7 +372,7 @@ export function AdminBuildsClient() {
           <div>
             <h2 className="text-sm font-semibold text-white">Upload <code className="text-indigo-300">install.sh</code> Bootstrap Script</h2>
             <p className="text-slate-400 mt-0.5">
-              Stored securely in <code className="text-indigo-300">/app/data/builds/install.sh</code> and served publicly via <code className="text-slate-200">GET /install.sh</code> for one-line <code className="text-slate-200">curl</code> installs.
+              Stored securely in <code className="text-indigo-300">/app/data/builds/install.sh</code> and served publicly via <code className="text-slate-200">GET /install-scripts/install.sh</code> for one-line <code className="text-slate-200">curl</code> installs.
             </p>
           </div>
           {installScript?.exists && (

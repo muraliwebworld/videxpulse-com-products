@@ -21,8 +21,8 @@ export function ControlPanelDownloadButton({
   const [withNginx, setWithNginx] = useState(true);
 
   const installCmd = withNginx
-    ? 'curl -fsSL https://www.videxpulse.com/install.sh -o install.sh && sudo bash install.sh --with-nginx'
-    : 'curl -fsSL https://www.videxpulse.com/install.sh -o install.sh && sudo bash install.sh';
+    ? 'curl -fsSL https://www.videxpulse.com/install-scripts/install.sh -o install.sh && sudo bash install.sh --with-nginx'
+    : 'curl -fsSL https://www.videxpulse.com/install-scripts/install.sh -o install.sh && sudo bash install.sh';
 
   const checksumCmd = latestBuild
     ? `curl -fsSL https://www.videxpulse.com/api/builds/latest/download -o vxpanel && echo "${latestBuild.sha256}  vxpanel" | sha256sum -c -`
@@ -92,14 +92,20 @@ export function ControlPanelDownloadButton({
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
         <div className="flex flex-wrap items-center gap-3">
           <a
-            href="/api/builds/latest/download"
+            href="/api/builds/latest/bundle"
+            download
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium"
           >
             <Download className="w-3.5 h-3.5 text-indigo-400" />
-            <span>{latestBuild ? `Download Binary (${latestBuild.version})` : 'Download Latest Binary'}</span>
+            <span>
+              {latestBuild
+                ? `Download Binary + install.sh (.zip ${latestBuild.version})`
+                : 'Download Binary + install.sh (.zip)'}
+            </span>
           </a>
           <a
-            href="/install.sh"
+            href="/install-scripts/install.sh"
+            download="install.sh"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium"
           >
             <Download className="w-3.5 h-3.5 text-emerald-400" />
