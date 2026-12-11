@@ -114,27 +114,20 @@ export default async function ControlPanelPage() {
         <div className="space-y-4 text-xs text-slate-300 leading-relaxed">
           <div>
             <h3 className="text-sm font-semibold text-white mb-1">1. Prerequisites</h3>
-            <p>A fresh VPS running <strong>Ubuntu 22.04/24.04 LTS</strong> or <strong>AlmaLinux / Rocky / RHEL 8–9</strong> with root/sudo SSH access and ports 80, 443, and 8443 (initial setup) open.</p>
+            <p>A fresh VPS running <strong>Ubuntu 22.04/24.04 LTS</strong> or <strong>AlmaLinux / Rocky / RHEL 8–10</strong> with root/sudo SSH access and ports 80, 443, and 8443 (initial setup) open.</p>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-white mb-1">2. Download &amp; Upload Build to Your VPS</h3>
-            <p className="mb-2">Sign in above to download the latest binary, then upload it alongside <code className="text-indigo-400">install.sh</code>:</p>
-            <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-slate-200 overflow-x-auto">{`scp vxpanel-linux-amd64 ubuntu@YOUR_VPS_IP:/home/ubuntu/vxpanel
-scp install.sh ubuntu@YOUR_VPS_IP:/home/ubuntu/install.sh`}</pre>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-semibold text-white mb-1">3. Run the Bootstrap Installer</h3>
-            <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-slate-200 overflow-x-auto">{`chmod +x /home/ubuntu/vxpanel /home/ubuntu/install.sh
-sudo bash /home/ubuntu/install.sh --with-nginx`}</pre>
+            <h3 className="text-sm font-semibold text-white mb-1">2. Run the One-Line Bootstrap Installer</h3>
+            <p className="mb-2">SSH into your server as root/sudo and run:</p>
+            <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-emerald-300 overflow-x-auto">{`curl -fsSL https://www.videxpulse.com/install.sh -o install.sh && sudo bash install.sh --with-nginx`}</pre>
             <p className="mt-2 text-slate-400">
-              The installer automatically sets up Docker (<code className="text-indigo-300">videxpulse_net</code>), Caddy, optional Nginx, CrowdSec IPS, Trivy, UFW/Firewalld, SELinux booleans (AlmaLinux), and <code className="text-indigo-300">vxpanel.service</code>.
+              The installer automatically downloads the binary, verifies its SHA-256 checksum, and sets up Docker (<code className="text-indigo-300">videxpulse_net</code>), Caddy, optional Nginx, CrowdSec IPS, Trivy, UFW/Firewalld, SELinux booleans (AlmaLinux), and <code className="text-indigo-300">vxpanel.service</code>.
             </p>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-white mb-1">4. Point a Custom Domain &amp; Enroll 2FA</h3>
+            <h3 className="text-sm font-semibold text-white mb-1">3. Point a Custom Domain &amp; Enroll 2FA</h3>
             <p>
               Point an A record (e.g. <code className="text-indigo-300">panel.yourdomain.com</code>) to your VPS IP, add the route in <strong>Websites &amp; Proxy → 127.0.0.1:8443</strong>, and scan the mandatory TOTP QR code on your first login.
             </p>

@@ -37,6 +37,14 @@ export function AdminBuildsClient() {
   const [version, setVersion] = useState('');
   const [notes, setNotes] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [installScript, setInstallScript] = useState<{
+    exists: boolean;
+    size_bytes: number;
+    sha256: string;
+    updated_at: string;
+  } | null>(null);
+  const [scriptFile, setScriptFile] = useState<File | null>(null);
+  const [scriptBusy, setScriptBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -50,6 +58,7 @@ export function AdminBuildsClient() {
       setBuilds(data.builds || []);
       setDownloads(data.downloads || []);
       setUsersCount(data.users_count || 0);
+      setInstallScript(data.install_script || null);
     }
     if (settingsRes.ok) {
       const sData = await settingsRes.json();
@@ -106,6 +115,29 @@ export function AdminBuildsClient() {
       }
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleUploadScript = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!scriptFile) return;
+    setScriptBusy(true);
+    setMsg('');
+    try {
+      const fd = new FormData();
+      fd.append('kind', 'install_script');
+      fd.append('file', scriptFile);
+      const res = await fetch('/api/admin/builds', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        setMsg('Uploaded install.sh successfully (now live at /install.sh).');
+        setScriptFile(null);
+        await load();
+      } else {
+        setMsg(`install.sh upload failed: ${data.error}`);
+      }
+    } finally {
+      setScriptBusy(false);
     }
   };
 
@@ -259,6 +291,42 @@ export function AdminBuildsClient() {
         {msg && <p className="text-indigo-300">{msg}</p>}
       </form>
 
+      <form onSubmit={handleUploadScript} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-white">Upload <code className="text-indigo-300">install.sh</code> Bootstrap Script</h2>
+            <p className="text-slate-400 mt-0.5">
+              Stored securely in <code className="text-indigo-300">/app/data/builds/install.sh</code> and served publicly via <code className="text-slate-200">GET /install.sh</code> for one-line <code className="text-slate-200">curl</code> installs.
+            </p>
+          </div>
+          {installScript?.exists && (
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-[11px]">
+              Active • {(installScript.size_bytes / 1024).toFixed(1)} KB • SHA256: {installScript.sha256.slice(0, 12)}…
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="flex-1 min-w-[240px]">
+            <label className="block text-slate-400 mb-1">Select install.sh</label>
+            <input
+              type="file"
+              required
+              accept=".sh,text/x-shellscript,text/plain"
+              onChange={(e) => setScriptFile(e.target.files?.[0] || null)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={scriptBusy}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold disabled:opacity-50"
+          >
+            <Upload className="w-4 h-4" />
+            <span>{scriptBusy ? 'Uploading...' : 'Upload install.sh'}</span>
+          </button>
+        </div>
+      </form>
+
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-800 text-xs font-semibold text-slate-300">
           Uploaded Builds
@@ -298,6 +366,42 @@ export function AdminBuildsClient() {
           </tbody>
         </table>
       </div>
+
+      <form onSubmit={handleUploadScript} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-white">Upload <code className="text-indigo-300">install.sh</code> Bootstrap Script</h2>
+            <p className="text-slate-400 mt-0.5">
+              Stored securely in <code className="text-indigo-300">/app/data/builds/install.sh</code> and served publicly via <code className="text-slate-200">GET /install.sh</code> for one-line <code className="text-slate-200">curl</code> installs.
+            </p>
+          </div>
+          {installScript?.exists && (
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-[11px]">
+              Active • {(installScript.size_bytes / 1024).toFixed(1)} KB • SHA256: {installScript.sha256.slice(0, 12)}…
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="flex-1 min-w-[240px]">
+            <label className="block text-slate-400 mb-1">Select install.sh</label>
+            <input
+              type="file"
+              required
+              accept=".sh,text/x-shellscript,text/plain"
+              onChange={(e) => setScriptFile(e.target.files?.[0] || null)}
+              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={scriptBusy}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold disabled:opacity-50"
+          >
+            <Upload className="w-4 h-4" />
+            <span>{scriptBusy ? 'Uploading...' : 'Upload install.sh'}</span>
+          </button>
+        </div>
+      </form>
 
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-2">

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Fingerprint, KeyRound, LogIn, ShieldCheck } from 'lucide-react';
 import { getPasskeyAssertion, supportsPasskeys } from '@/lib/webauthn-client';
+import { signInWithGoogleFirebase, type FirebaseWebConfig } from '@/lib/firebase-client';
 
 export default function LoginPage() {
   const [step, setStep] = useState<'credentials' | '2fa' | 'forgot' | 'reset'>('credentials');
@@ -19,11 +20,20 @@ export default function LoginPage() {
   const [setupSecret, setSetupSecret] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [passkeySupported, setPasskeySupported] = useState(false);
+  const [firebaseConfig, setFirebaseConfig] = useState<FirebaseWebConfig | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setPasskeySupported(supportsPasskeys());
+    fetch('/api/auth/firebase-config')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.enabled && data.firebase) {
+          setFirebaseConfig(data.firebase);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const redirectAfterLogin = (role: string) => {
@@ -173,6 +183,39 @@ export default function LoginPage() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    if (!firebaseConfig) return;
+    setBusy(true);
+    setError('');
+    try {
+      const profile = await signInWithGoogleFirebase(firebaseConfig);
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profile),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Google Sign-In failed.');
+        return;
+      }
+      if (data.requires_2fa) {
+        setPendingToken(data.pending_token || '');
+        setTotpEnrolled(Boolean(data.totp_enrolled));
+        setHasPasskey(Boolean(data.has_passkey));
+        setSetupQrSvg(data.setup_qr_svg || '');
+        setSetupSecret(data.setup_secret || '');
+        setStep('2fa');
+        return;
+      }
+      redirectAfterLogin(data.user?.role || 'user');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="max-w-md mx-auto px-4 py-14">
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
@@ -235,21 +278,33 @@ export default function LoginPage() {
               </button>
             </form>
 
-            {passkeySupported && (
+            {(passkeySupported || firebaseConfig) && (
               <div className="space-y-2 pt-1">
                 <div className="relative flex items-center justify-center text-[11px] text-slate-500">
                   <span className="bg-slate-900 px-2 z-10">or</span>
                   <div className="absolute inset-x-0 border-t border-slate-800" />
                 </div>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => handlePasskeyLogin(false)}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white disabled:opacity-50"
-                >
-                  <Fingerprint className="w-4 h-4 text-indigo-400" />
-                  <span>Sign In with Passkey</span>
-                </button>
+                {firebaseConfig && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleGoogleLogin}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-xs font-semibold text-slate-900 disabled:opacity-50"
+                  >
+                    <span>Continue with Google (Gmail)</span>
+                  </button>
+                )}
+                {passkeySupported && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handlePasskeyLogin(false)}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white disabled:opacity-50"
+                  >
+                    <Fingerprint className="w-4 h-4 text-indigo-400" />
+                    <span>Sign In with Passkey</span>
+                  </button>
+                )}
               </div>
             )}
 

@@ -29,6 +29,9 @@ export function getDB(): DatabaseSync {
       totp_secret TEXT NOT NULL DEFAULT '',
       totp_enabled BOOLEAN NOT NULL DEFAULT 0,
       status TEXT NOT NULL DEFAULT 'active',
+      auth_provider TEXT NOT NULL DEFAULT 'local',
+      auth_provider_uid TEXT NOT NULL DEFAULT '',
+      avatar_url TEXT NOT NULL DEFAULT '',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -222,6 +225,21 @@ export function getDB(): DatabaseSync {
   }
   try {
     db.exec(`ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'active'`);
+  } catch {
+    // column already exists
+  }
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'local'`);
+  } catch {
+    // column already exists
+  }
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN auth_provider_uid TEXT NOT NULL DEFAULT ''`);
+  } catch {
+    // column already exists
+  }
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN avatar_url TEXT NOT NULL DEFAULT ''`);
   } catch {
     // column already exists
   }

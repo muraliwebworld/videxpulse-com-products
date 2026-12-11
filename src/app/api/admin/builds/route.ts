@@ -19,8 +19,25 @@ export async function GET() {
     .prepare(`SELECT d.id, d.user_email, d.ip, d.created_at, b.version, b.filename FROM download_logs d JOIN builds b ON d.build_id = b.id ORDER BY d.id DESC LIMIT 100`)
     .all();
   const usersCount = db.prepare(`SELECT COUNT(*) as total FROM users`).get() as { total: number };
+  const installShPath = path.join(BUILDS_DIR, 'install.sh');
+  let installScript: { exists: boolean; size_bytes: number; sha256: string; updated_at: string } = {
+    exists: false,
+    size_bytes: 0,
+    sha256: '',
+    updated_at: '',
+  };
+  if (fs.existsSync(installShPath)) {
+    const stat = fs.statSync(installShPath);
+    const buf = fs.readFileSync(installShPath);
+    installScript = {
+      exists: true,
+      size_bytes: stat.size,
+      sha256: crypto.createHash('sha256').update(buf).digest('hex'),
+      updated_at: stat.mtime.toISOString(),
+    };
+  }
 
-  return NextResponse.json({ builds, downloads, users_count: usersCount.total });
+  return NextResponse.json({ builds, downloads, users_count: usersCount.total, install_script: installScript });
 }
 
 export async function POST(req: NextRequest) {
@@ -31,9 +48,30 @@ export async function POST(req: NextRequest) {
 
   try {
     const formData = await req.formData();
+    const kind = String(formData.get('kind') || 'binary').trim();
     const file = formData.get('file') as File | null;
     const version = String(formData.get('version') || '').trim();
     const notes = String(formData.get('notes') || '').trim();
+
+    if (kind === 'install_script') {
+      if (!file) {
+        return NextResponse.json({ error: 'install.sh file is required.' }, { status: 400 });
+      }
+      const buffer = Buffer.from(await file.arrayBuffer());
+      const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
+      const installShPath = path.join(BUILDS_DIR, 'install.sh');
+      fs.mkdirSync(BUILDS_DIR, { recursive: true });
+      fs.writeFileSync(installShPath, buffer, { mode: 0o600 });
+      return NextResponse.json({
+        status: 'uploaded',
+        install_script: {
+          exists: true,
+          size_bytes: buffer.length,
+          sha256,
+          updated_at: new Date().toISOString(),
+        },
+      });
+    }
 
     if (!file || !version) {
       return NextResponse.json({ error: 'Build file and version are required.' }, { status: 400 });
