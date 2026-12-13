@@ -143,6 +143,37 @@ export default async function ControlPanelPage() {
         </div>
       </section>
 
+      {/* Upgrade Documentation */}
+      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+        <div className="flex items-center gap-2 text-white">
+          <Terminal className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-xl font-bold">Upgrading to a New Version</h2>
+        </div>
+
+        <p className="text-xs text-slate-400 leading-relaxed">
+          Upgrading replaces only the <code className="text-indigo-300">/usr/local/bin/vxpanel</code> binary. All existing sites, SSL certificates, users, TOTP secrets, and Docker stacks in <code className="text-indigo-300">/var/lib/vxpanel/</code> are preserved automatically.
+        </p>
+
+        <div className="space-y-4 text-xs text-slate-300 leading-relaxed">
+          <div>
+            <h3 className="text-sm font-semibold text-white mb-1">Option A — One-Line Upgrade via curl</h3>
+            <p className="mb-2">SSH into your server as root/sudo and run:</p>
+            <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-emerald-300 overflow-x-auto">{`sudo systemctl stop vxpanel && curl -fsSL https://www.videxpulse.com/install-scripts/install.sh -o install.sh && sudo bash install.sh --with-nginx && sudo systemctl restart caddy`}</pre>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-white mb-1">Option B — Manual Upgrade from Downloaded ZIP</h3>
+            <p className="mb-2">If you downloaded the ZIP bundle above and uploaded the binary to your server:</p>
+            <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-indigo-300 overflow-x-auto">{`unzip videxpulse-control-panel-*.zip
+sudo systemctl stop vxpanel
+sudo cp vxpanel-linux-amd64 /usr/local/bin/vxpanel   # use vxpanel-linux-arm64 on ARM64
+sudo chmod +x /usr/local/bin/vxpanel
+sudo systemctl start vxpanel
+sudo systemctl restart caddy`}</pre>
+          </div>
+        </div>
+      </section>
+
       {/* Workflow Integration */}
       <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
