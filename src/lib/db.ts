@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 
 export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data');
 export const BUILDS_DIR = path.join(DATA_DIR, 'builds');
+export const MAX_VISITOR_ENTRIES = 2000;
 const DB_PATH = path.join(DATA_DIR, 'videxpulse.db');
 
 let dbInstance: DatabaseSync | null = null;
@@ -175,6 +176,18 @@ export function getDB(): DatabaseSync {
     );
 
     CREATE INDEX IF NOT EXISTS forum_replies_post_idx ON forum_replies(post_id, created_at ASC);
+
+    CREATE TABLE IF NOT EXISTS visitor_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      path TEXT NOT NULL,
+      referrer TEXT NOT NULL DEFAULT '',
+      ip TEXT NOT NULL DEFAULT '',
+      user_agent TEXT NOT NULL DEFAULT '',
+      user_email TEXT NOT NULL DEFAULT '',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS visitor_logs_path_idx ON visitor_logs(path);
   `);
 
   // Seed default community forum topics if empty

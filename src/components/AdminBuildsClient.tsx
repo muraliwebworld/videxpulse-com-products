@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Download, LifeBuoy, MessageSquare, Package, Trash2, Upload, Users } from 'lucide-react';
+import { Download, Eye, LifeBuoy, MessageSquare, Package, Trash2, Upload, Users } from 'lucide-react';
 import { AdminSupportClient } from '@/components/AdminSupportClient';
 import { AdminForumTopicsClient } from '@/components/AdminForumTopicsClient';
 import { AdminUsersClient } from '@/components/AdminUsersClient';
+import { AdminVisitorsClient } from '@/components/AdminVisitorsClient';
 
 interface BuildRow {
   id: number;
@@ -31,7 +32,7 @@ export function AdminBuildsClient() {
   const [builds, setBuilds] = useState<BuildRow[]>([]);
   const [downloads, setDownloads] = useState<DownloadRow[]>([]);
   const [usersCount, setUsersCount] = useState(0);
-  const [activeTab, setActiveTab] = useState<'builds' | 'support' | 'topics' | 'users'>('builds');
+  const [activeTab, setActiveTab] = useState<'builds' | 'support' | 'topics' | 'users' | 'visitors'>('builds');
   const [registrationEnabled, setRegistrationEnabled] = useState(true);
   const [togglingReg, setTogglingReg] = useState(false);
   const [version, setVersion] = useState('');
@@ -234,6 +235,18 @@ export function AdminBuildsClient() {
           <Users className="w-3.5 h-3.5" />
           <span>Customers &amp; Users</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('visitors')}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-medium transition ${
+            activeTab === 'visitors'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white'
+          }`}
+        >
+          <Eye className="w-3.5 h-3.5" />
+          <span>Visitors</span>
+        </button>
       </div>
 
       {activeTab === 'support' ? (
@@ -242,6 +255,8 @@ export function AdminBuildsClient() {
         <AdminForumTopicsClient />
       ) : activeTab === 'users' ? (
         <AdminUsersClient />
+      ) : activeTab === 'visitors' ? (
+        <AdminVisitorsClient />
       ) : (
         <>
       <form onSubmit={handleUpload} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs">

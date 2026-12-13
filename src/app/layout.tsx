@@ -4,6 +4,7 @@ import './globals.css';
 import { getCurrentUser } from '@/lib/auth';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { VisitorTracker } from '@/components/VisitorTracker';
 import { SITE_URL } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link id="site-favicon-link" rel="icon" type="image/x-icon" href="/favicon.ico" />
       </head>
       <body className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+        <VisitorTracker />
         <Navbar user={user} />
         <main className="flex-1">{children}</main>
         <Footer />
