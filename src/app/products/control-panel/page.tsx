@@ -5,6 +5,7 @@ import { buildMetadata, SITE_URL } from '@/lib/seo';
 import { getCurrentUser } from '@/lib/auth';
 import { getDB } from '@/lib/db';
 import { ControlPanelDownloadButton } from '@/components/ControlPanelDownloadButton';
+import { ZoomableScreenshot } from '@/components/ScreenshotLightbox';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,10 +78,10 @@ export default async function ControlPanelPage() {
         </div>
 
         <div className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/60 shadow-2xl">
-          <img
+          <ZoomableScreenshot
             src="/screenshots/control-panel/vxpanel-ai-apps.png"
             alt="VidexPulse AI Web Hosting Control Panel Overview"
-            className="w-full h-auto object-cover"
+            priority
           />
         </div>
       </div>

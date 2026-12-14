@@ -2,20 +2,32 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { ZoomableScreenshot } from '@/components/ScreenshotLightbox';
 import {
   Activity,
   ArrowLeft,
+  ArrowUpCircle,
+  Ban,
   Bot,
+  Clock,
   Code2,
   Database,
   Eye,
+  Flame,
   FolderOpen,
   Globe,
+  HardDrive,
   HardDriveUpload,
   Layers,
   Lock,
+  Palette,
+  Power,
+  RotateCw,
   ScanSearch,
+  Server,
+  ServerCog,
   Settings,
+  ShieldCheck,
   Terminal,
   UserCircle,
   UserPlus,
@@ -41,13 +53,13 @@ const DOC_SECTIONS: PanelDocSection[] = [
     route: '/sites',
     badge: 'Dual Proxy',
     summary:
-      'Map public domains to internal Docker containers or native application ports with automatic HTTPS via Caddy Auto-SSL or Nginx.',
+      'Map public domains to internal Docker containers or native application ports with automatic HTTPS via Caddy Auto-SSL or Nginx, plus per-domain Redirects/Rewrites and Nginx/Apache tuning.',
     steps: [
       'Point your domain DNS A record to your VPS public IPv4 address.',
-      'Click Add Website / Reverse Proxy, enter your domain (e.g. app.example.com) and upstream target (e.g. 127.0.0.1:8081 or https://127.0.0.1:8443).',
-      'Select Caddy (Auto-SSL) for zero-config Let’s Encrypt certificates or Nginx, and toggle CrowdSec WAF protection per site.',
+      'Select a Stack / App Category (n8n, WordPress, phpMyAdmin, Custom Docker, Qdrant, Ollama, Native Apps) and choose your deployed instance or custom port.',
+      'Use Redirects to configure 301/302 redirects and internal rewrites, or Settings to tune client_max_body_size, timeouts, gzip, security headers, and custom Nginx/Apache directives.',
     ],
-    notes: 'For HTTPS upstreams (such as proxying the panel itself on 127.0.0.1:8443), Caddy automatically enables TLS upstream transport.',
+    notes: 'Access and Error log modals include a Clear Log button to truncate log files directly.',
     screenshot: '/screenshots/control-panel/vxpanel-websites-proxy.png',
     screenshotAlt: 'Websites and Reverse Proxy management in VidexPulse Control Panel',
   },
@@ -60,7 +72,7 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'Central hub for launching isolated Docker Compose stacks on the videxpulse_net bridge network: Custom Docker Apps, WordPress + Redis, n8n Automation, Ollama Local AI, and Qdrant Vector DB.',
     steps: [
       'Select any stack category from the AI & App Stacks overview or the left sidebar.',
-      'All deployments run asynchronously with a global top progress bar so you can navigate freely while containers start.',
+      'All deployments, Start/Restart/Stop controls, and Deletions run asynchronously with a global top progress bar so you can navigate freely.',
     ],
     screenshot: '/screenshots/control-panel/vxpanel-ai-apps.png',
     screenshotAlt: 'AI and App Stacks overview in VidexPulse Control Panel',
@@ -69,13 +81,12 @@ const DOC_SECTIONS: PanelDocSection[] = [
     id: 'stacks-custom',
     label: 'AI & App Stacks → Custom Docker',
     route: '/stacks/custom',
-    badge: 'Docker Compose',
+    badge: 'Docker & GitHub',
     summary:
-      'Deploy any Docker Hub or GHCR image or paste a custom docker-compose.yml on the isolated videxpulse_net bridge network.',
+      'Deploy any Docker Hub/GHCR image, paste a custom docker-compose.yml, or pull directly from a GitHub repository on the isolated videxpulse_net bridge network.',
     steps: [
-      'Choose Docker Image mode (enter App Name, Image, Host Port, Container Port) or docker-compose.yml mode.',
-      'All stack files and persistent volumes are stored under /var/lib/vxpanel/stacks/<stack-name>/.',
-      'Use the quick-action bar on each deployed card to open Files, Database, FTP Users, Logs, Domain Mapping, or SSL Upload.',
+      'Choose Docker Image, docker-compose.yml, or GitHub Repo mode (clones/pulls your repo and builds from docker-compose.yml or Dockerfile).',
+      'Use the quick-action bar on each deployed card to manage Env Vars (.env), Files, Database, FTP Users, Logs, Domain Mapping, or SSL Upload.',
     ],
     screenshot: '/screenshots/control-panel/vxpanel-custom-docker-apps.png',
     screenshotAlt: 'Custom Docker Apps deployment in VidexPulse Control Panel',
@@ -88,7 +99,7 @@ const DOC_SECTIONS: PanelDocSection[] = [
     summary:
       'Deploy one or multiple isolated WordPress 6 (PHP 8.3) + MariaDB 11.4 + Redis 7 object-cache stacks, each on its own localhost port.',
     steps: [
-      'Enter a unique Stack Name (e.g. wordpress, wp-blog2), unique Host Port (e.g. 8081, 8082), and optional custom DB Name, DB User, and DB Password.',
+      'Enter a unique Stack Name (e.g. wp-site2), unique Host Port (e.g. 8081, 8082), and optional custom DB Name, DB User, and DB Password.',
       'Watch the live deployment progress bar while MariaDB, Redis, and WordPress initialize.',
       'Map your domain in Websites & Proxy to 127.0.0.1:<host_port>. The mapped domain badge appears automatically on the stack card.',
     ],
@@ -101,9 +112,9 @@ const DOC_SECTIONS: PanelDocSection[] = [
     route: '/stacks/n8n',
     badge: 'Workflow Engine',
     summary:
-      'Deploy n8n Automation in Lite mode (SQLite WAL for 1–2 GB VPS) or Queue mode (PostgreSQL + Redis + scalable workers).',
+      'Deploy n8n Automation in Lite mode (SQLite WAL on port 5678) or Queue mode (PostgreSQL + Redis + scalable workers on port 5679).',
     steps: [
-      'Select n8n Lite for compact VPS setups or n8n Queue Mode for parallel workflow execution.',
+      'Select n8n Lite for compact 1–2 GB RAM VPS setups or n8n Queue Mode for parallel workflow execution.',
       'Map a subdomain in Websites & Proxy to access the n8n editor over HTTPS and wire it to Events & n8n.',
     ],
     screenshot: '/screenshots/control-panel/n8n-automation.png',
@@ -115,7 +126,7 @@ const DOC_SECTIONS: PanelDocSection[] = [
     route: '/stacks/ollama',
     badge: 'Local LLM',
     summary:
-      'Run self-hosted LLM inference with Ollama wired directly to VidexPulse AI-Pilot and MCP diagnostics.',
+      'Run self-hosted LLM inference with Ollama on 127.0.0.1:11434 wired directly to VidexPulse AI-Pilot and MCP diagnostics.',
     steps: [
       'Deploy Ollama Local AI (8 GB+ RAM recommended) and configure CPU thread limits if needed.',
       'Pull local models such as Qwen, Gemma, or Llama and select Ollama inside the VidexPulse AI-Pilot drawer.',
@@ -131,7 +142,7 @@ const DOC_SECTIONS: PanelDocSection[] = [
     summary:
       'Deploy a high-speed Qdrant vector similarity database on 127.0.0.1:6333 (REST) and 6334 (gRPC) for RAG and AI knowledge bases.',
     steps: [
-      'Click Deploy Qdrant Vector DB to launch the container with persistent storage under /var/lib/vxpanel/stacks/qdrant.',
+      'Click Deploy Stack to launch Qdrant with persistent storage under /var/lib/vxpanel/stacks/qdrant.',
       'Connect your n8n AI agents or applications to Qdrant over the internal videxpulse_net network.',
     ],
     screenshot: '/screenshots/control-panel/qdrant-vector-db.png',
@@ -141,14 +152,16 @@ const DOC_SECTIONS: PanelDocSection[] = [
     id: 'native-apps',
     label: 'Native Apps (No Docker)',
     route: '/apps/native',
-    badge: 'Host Runtime',
+    badge: 'PHP & Node.js',
     summary:
-      'Deploy Node.js, PHP / Joomla 5, or static websites directly on the host using Nginx, PHP-FPM, and systemd without Docker overhead.',
+      'Deploy Node.js, PHP / Joomla 5, or static websites directly on the host using systemd, and install or uninstall multiple PHP (8.2–latest) and Node.js (up to latest) versions.',
     steps: [
-      'Select the runtime (Node.js, PHP/Joomla, or Static), specify the App Name, Document Root (e.g. /var/www/myapp), and port.',
-      'Upload application files via File Manager or FTP Users.',
+      'Install your desired PHP or Node.js runtime version from the Runtime Versions panel at the top.',
+      'Create a Native App by selecting the runtime, runtime version, document root (/var/www/<name>), and localhost port.',
       'Map your domain in Websites & Proxy to expose the app over HTTPS.',
     ],
+    screenshot: '/screenshots/control-panel/native-apps-non-docker-apps.png',
+    screenshotAlt: 'Native Apps and PHP/Node.js runtime version manager in VidexPulse Control Panel',
   },
   {
     id: 'databases',
@@ -156,11 +169,11 @@ const DOC_SECTIONS: PanelDocSection[] = [
     route: '/databases',
     badge: 'MariaDB 11.4',
     summary:
-      'Inspect MariaDB databases across all running stacks, create databases, update user passwords, view connection settings, and launch phpMyAdmin.',
+      'Create and delete standalone MariaDB databases, update user passwords, inspect connection settings, and deploy/stop/view logs for phpMyAdmin.',
     steps: [
-      'Click Deploy phpMyAdmin to start phpMyAdmin on 127.0.0.1:8088 with live progress tracking.',
-      'Map a domain (e.g. pma.yourdomain.com → 127.0.0.1:8088) in Websites & Proxy to enable the direct Open phpMyAdmin button.',
-      'Use Edit Password and Connection Info on any database card to manage credentials and host/port settings.',
+      'Select any running MariaDB container from the dropdown to create standalone or Native App databases.',
+      'Click Deploy phpMyAdmin to start phpMyAdmin on 127.0.0.1:8088, map a domain under Websites & Proxy → phpMyAdmin, or stop it anytime with Stop phpMyAdmin.',
+      'Use Delete on standalone databases (WordPress stack databases are removed automatically when deleting their parent stack).',
     ],
     screenshot: '/screenshots/control-panel/mariadb.png',
     screenshotAlt: 'Databases and phpMyAdmin management in VidexPulse Control Panel',
@@ -169,15 +182,16 @@ const DOC_SECTIONS: PanelDocSection[] = [
     id: 'files',
     label: 'File Manager',
     route: '/files',
-    badge: 'Chrooted Editor',
+    badge: 'ZIP & Permissions',
     summary:
-      'Browse, edit, and upload website files and Docker stack assets safely inside /var/www, /var/lib/vxpanel/stacks, and /etc/vxpanel.',
+      'Browse, edit, upload, unzip, compress to ZIP, download, and update Unix permissions (chmod) for website files and Docker stack assets.',
     steps: [
-      'Select a root directory or click Files from any deployed stack card to jump directly to its folder.',
-      'Edit configuration files (such as docker-compose.yml, .env, or wp-config.php) with syntax-safe saving, or upload new assets.',
+      'Click Upload & Unzip to upload a .zip archive and extract it directly into a target folder, or click Extract on any existing .zip file.',
+      'Select multiple files/folders via checkboxes and click Compress to ZIP, then click Download to save the archive.',
+      'Click any file or folder permission badge (e.g. 0644 / 0755) to modify permissions recursively or per-item.',
     ],
-    screenshot: '/screenshots/control-panel/filemanager.png',
-    screenshotAlt: 'File Manager in VidexPulse Control Panel',
+    screenshot: '/screenshots/control-panel/file-manager.png',
+    screenshotAlt: 'File Manager with ZIP extract, compress, and permissions in VidexPulse Control Panel',
   },
   {
     id: 'ftp',
@@ -185,28 +199,227 @@ const DOC_SECTIONS: PanelDocSection[] = [
     route: '/ftp',
     badge: 'Chrooted FTP',
     summary:
-      'Create and manage chrooted vsftpd FTP accounts scoped to specific stack or website directories for FileZilla and SFTP/FTP clients.',
+      'Create and manage chrooted vsftpd FTP accounts scoped to specific stack or website directories for FileZilla and FTP clients.',
     steps: [
       'Create an FTP user with a username, strong password, and chroot home directory (inside /var/lib/vxpanel/stacks or /var/www).',
       'Ensure TCP port 21 and passive port range 40000–40100 are allowed in your server firewall / cloud security group.',
-      'Reset FTP passwords or delete FTP users at any time without affecting your website files.',
     ],
     screenshot: '/screenshots/control-panel/ftp-account.png',
     screenshotAlt: 'FTP Users management in VidexPulse Control Panel',
   },
   {
+    id: 'utilities-settings',
+    label: 'Utilities & Settings',
+    route: '/settings',
+    badge: 'Control Hub',
+    summary:
+      'Unified 4-block hub grouping Server settings, Security, Utilities, Custom Brand, and Help and Support for fast navigation.',
+    steps: [
+      'Click Utilities & Settings in the left sidebar to open the 4-card overview grid or expand its sub-menus directly.',
+    ],
+    screenshot: '/screenshots/control-panel/utilities-settings.png',
+    screenshotAlt: 'Utilities and Settings overview hub in VidexPulse Control Panel',
+  },
+  {
+    id: 'server-status',
+    label: 'Utilities & Settings → Server Status',
+    route: '/settings/status',
+    badge: 'Services',
+    summary:
+      'Monitor and control core systemd services (Caddy, Nginx, Docker, and CrowdSec) from a single status view.',
+    steps: [
+      'Start, stop, or restart any core system service and inspect live service status badges.',
+    ],
+    screenshot: '/screenshots/control-panel/server-status.png',
+    screenshotAlt: 'Server Status view in VidexPulse Control Panel',
+  },
+  {
+    id: 'system-storage',
+    label: 'Utilities & Settings → System & Storage',
+    route: '/settings/resources',
+    badge: 'RAM & Disk',
+    summary:
+      'Inspect Docker container and top host process memory usage, per-stack disk statistics, and run one-click Disk Optimization.',
+    steps: [
+      'Review RAM and Swap consumption by container and host process.',
+      'Check per-stack storage sizes and run Disk Optimization to clear all logs, prune unused Docker images/cache, or clean apt/dnf caches.',
+    ],
+    screenshot: '/screenshots/control-panel/system-storage-view.png',
+    screenshotAlt: 'System Memory, Storage Statistics, and Disk Optimization in VidexPulse Control Panel',
+  },
+  {
+    id: 'restart-server',
+    label: 'Utilities & Settings → Restart Server',
+    route: '/settings/restart',
+    badge: 'Power Control',
+    summary:
+      'Gracefully reboot the host VPS operating system and all systemd/Docker services with confirmation.',
+    steps: [
+      'Review the reboot notice and click Restart Server Now to confirm a graceful OS reboot.',
+    ],
+    screenshot: '/screenshots/control-panel/restart-server.png',
+    screenshotAlt: 'Restart Server confirmation page in VidexPulse Control Panel',
+  },
+  {
+    id: 'stop-server',
+    label: 'Utilities & Settings → Stop Server',
+    route: '/settings/stop',
+    badge: 'Power Control',
+    summary:
+      'Gracefully shut down (power off) the host VPS operating system with explicit confirmation.',
+    steps: [
+      'Use Stop Server Now only when you intend to power down the VPS (you will restart it from your cloud provider console).',
+    ],
+    screenshot: '/screenshots/control-panel/stopserver.png',
+    screenshotAlt: 'Stop Server confirmation page in VidexPulse Control Panel',
+  },
+  {
+    id: 'firewall',
+    label: 'Utilities & Settings → Firewall Rules',
+    route: '/settings/firewall',
+    badge: 'UFW / Firewalld',
+    summary:
+      'Allow or deny TCP and UDP ports through UFW (Ubuntu) or Firewalld (AlmaLinux/RHEL) directly from the UI.',
+    steps: [
+      'Add allow or deny rules for ports (such as 80, 443, 21, or custom service ports) and inspect active firewall rules.',
+    ],
+    screenshot: '/screenshots/control-panel/firewall-configuration.png',
+    screenshotAlt: 'Firewall Rules configuration in VidexPulse Control Panel',
+  },
+  {
+    id: 'banned-ips',
+    label: 'Utilities & Settings → Banned IPs',
+    route: '/settings/banned',
+    badge: 'CrowdSec IPS',
+    summary:
+      'Inspect IP addresses automatically blocked by CrowdSec IPS or manually block/unban IPs.',
+    steps: [
+      'Review active CrowdSec ban decisions and unban false-positive IP addresses in one click.',
+    ],
+    screenshot: '/screenshots/control-panel/ban-ipaddress.png',
+    screenshotAlt: 'Banned IPs management in VidexPulse Control Panel',
+  },
+  {
+    id: 'security-shield',
+    label: 'Utilities & Settings → Security Shield',
+    route: '/settings/shield',
+    badge: 'SSH Hardening',
+    summary:
+      'Audit SSH posture and harden root login and password authentication settings.',
+    steps: [
+      'Inspect SSH configuration status and apply recommended SSH hardening policies.',
+    ],
+    screenshot: '/screenshots/control-panel/security-shield.png',
+    screenshotAlt: 'Security Shield SSH hardening in VidexPulse Control Panel',
+  },
+  {
+    id: 'scanner',
+    label: 'Utilities & Settings → Vuln Scanner (Trivy)',
+    route: '/scanner',
+    badge: 'CVE & OS Audit',
+    summary:
+      'Audit pending OS package updates (apt/dnf), SSH/firewall posture, and container CVEs asynchronously using Trivy.',
+    steps: [
+      'Click Run Security & Update Scan to inspect findings in the background while navigating freely.',
+      'To patch container CVEs, pull the latest image tag and restart the stack.',
+    ],
+    screenshot: '/screenshots/control-panel/vulnr-scanner.png',
+    screenshotAlt: 'Vulnerability and Trivy CVE Scanner in VidexPulse Control Panel',
+  },
+  {
+    id: 'webserver-php',
+    label: 'Utilities & Settings → Web Server & PHP',
+    route: '/settings/webserver',
+    badge: 'Nginx / Apache / PHP',
+    summary:
+      'Configure global Nginx, Apache, and PHP-FPM limits (client_max_body_size, keepalive timeout, gzip, upload_max_filesize, memory_limit).',
+    steps: [
+      'Adjust upload size, memory limit, or execution time and click Apply & Reload Web Server.',
+    ],
+    screenshot: '/screenshots/control-panel/webserver-phpsettings.png',
+    screenshotAlt: 'Global Web Server and PHP Settings in VidexPulse Control Panel',
+  },
+  {
     id: 'ssl',
-    label: 'SSL Monitor',
+    label: 'Utilities & Settings → SSL Monitor',
     route: '/ssl',
     badge: 'TLS & Custom Certs',
     summary:
-      'Monitor Caddy Auto-SSL certificate status and expiration dates, or upload custom SSL certificates (.crt and .key) for any domain.',
+      'Monitor Caddy Auto-SSL certificate expiration dates or upload custom SSL certificates (.crt and .key) for any domain.',
     steps: [
-      'Inspect active certificate expiration dates across all configured domains.',
-      'To use a commercial or Cloudflare Origin certificate, upload the PEM certificate and private key in the Custom SSL section.',
+      'Inspect active certificate expiration dates across all configured domains or upload a commercial/Origin PEM certificate.',
     ],
     screenshot: '/screenshots/control-panel/ssl-tls-cert.png',
     screenshotAlt: 'SSL Monitor and custom certificate upload in VidexPulse Control Panel',
+  },
+  {
+    id: 'cron',
+    label: 'Utilities & Settings → Cron Jobs',
+    route: '/cron',
+    badge: 'Scheduler',
+    summary:
+      'Create, edit, enable/disable, run-now, and delete scheduled Linux cron jobs synced to /etc/cron.d/vxpanel-managed.',
+    steps: [
+      'Pick a schedule preset or enter a 5-field cron expression, specify the shell command, and click Add Cron Job.',
+      'Use Run Now to test a job immediately and inspect its captured output.',
+    ],
+    screenshot: '/screenshots/control-panel/cron-jobs.png',
+    screenshotAlt: 'Scheduled Cron Jobs manager in VidexPulse Control Panel',
+  },
+  {
+    id: 'events',
+    label: 'Utilities & Settings → Events & n8n',
+    route: '/events',
+    badge: 'SSE & Webhooks',
+    summary:
+      'Stream real-time server events, inspect full JSON payloads via More Details, clear event logs, and forward signed webhooks to n8n.',
+    steps: [
+      'Register an n8n webhook URL to automate Slack/Telegram/email notifications whenever server events occur.',
+      'Click More Details on any event row to view and copy the full JSON payload, or Clear All Events to empty the log.',
+    ],
+    screenshot: '/screenshots/control-panel/event-bus-n8n.png',
+    screenshotAlt: 'Events and n8n webhook integration in VidexPulse Control Panel',
+  },
+  {
+    id: 'backups',
+    label: 'Utilities & Settings → Backups',
+    route: '/backups',
+    badge: 'AES-256-GCM S3',
+    summary:
+      'Configure automated encrypted backups of panel databases, site configs, and stack volumes to any S3-compatible bucket.',
+    steps: [
+      'Enter your S3 endpoint, bucket, access keys, and encryption passphrase, then enable the schedule or trigger a manual backup.',
+    ],
+    screenshot: '/screenshots/control-panel/backups.png',
+    screenshotAlt: 'Encrypted S3 Backups configuration in VidexPulse Control Panel',
+  },
+  {
+    id: 'self-upgrade',
+    label: 'Utilities & Settings → Self Upgrade Notification',
+    route: '/settings/upgrade',
+    badge: '1-Click Update',
+    summary:
+      'Check for new VidexPulse Control Panel releases on videxpulse.com and upgrade in one click with SHA-256 verification.',
+    steps: [
+      'When a new version is available, a NEW badge appears on both the top-bar notification bell and Self Upgrade Notification.',
+      'Click Upgrade to download, verify SHA-256, replace the binary, and restart vxpanel.service automatically.',
+    ],
+    screenshot: '/screenshots/control-panel/self-upgrade.png',
+    screenshotAlt: 'Self Upgrade Notification and 1-click updater in VidexPulse Control Panel',
+  },
+  {
+    id: 'custom-brand',
+    label: 'Utilities & Settings → Custom Brand',
+    route: '/settings/brand',
+    badge: 'White Label',
+    summary:
+      'Upload a custom logo and favicon, set a custom panel title, and customize the login screen background color with an enable/disable toggle.',
+    steps: [
+      'Enable Custom Branding, upload your logo and favicon, set your title and login background color, and click Save Branding.',
+      'Disable Custom Branding or remove assets anytime to revert to the default VidexPulse look.',
+    ],
+    screenshot: '/screenshots/control-panel/custom-brand.png',
+    screenshotAlt: 'Custom Brand configuration in VidexPulse Control Panel',
   },
   {
     id: 'visitors',
@@ -217,72 +430,6 @@ const DOC_SECTIONS: PanelDocSection[] = [
       'View 10-day visitor traffic, top requested paths, HTTP status codes, and client IP summaries parsed from proxy access logs.',
     steps: [
       'Open Visitors (10d) to inspect recent traffic across your proxied domains without external analytics scripts.',
-    ],
-  },
-  {
-    id: 'scanner',
-    label: 'Vuln Scanner (Trivy)',
-    route: '/scanner',
-    badge: 'CVE & OS Audit',
-    summary:
-      'Audit pending OS package updates (apt/dnf), SSH/firewall posture, and container CVEs using the Trivy vulnerability scanner.',
-    steps: [
-      'Trivy is installed automatically during panel setup (or click Install Trivy inside the scanner UI if absent).',
-      'Click Run Security & Update Scan to inspect findings (first run downloads the Trivy CVE DB and may take up to 60s).',
-      'To patch container CVEs, run "docker compose pull && docker compose up -d" in /var/lib/vxpanel/stacks/<stack>, or run "trivy image --ignore-unfixed --severity HIGH,CRITICAL <image>" to see which CVEs have an upstream fix.',
-    ],
-    notes: 'Database and Redis containers are bound to the internal videxpulse_net network (never exposed publicly), and web containers listen only on 127.0.0.1 behind Caddy/Nginx and CrowdSec WAF.',
-    screenshot: '/screenshots/control-panel/vulnr-scanner.png',
-    screenshotAlt: 'Vulnerability and Trivy CVE Scanner in VidexPulse Control Panel',
-  },
-  {
-    id: 'backups',
-    label: 'Backups',
-    route: '/backups',
-    badge: 'AES-256-GCM S3',
-    summary:
-      'Configure automated encrypted backups of panel databases, site configs, and stack volumes to any S3-compatible bucket.',
-    steps: [
-      'Enter your S3 endpoint, bucket, access keys, and encryption passphrase, then enable the schedule or trigger a manual backup.',
-      'Decrypt archives offline using vxpanel decrypt-backup.',
-    ],
-  },
-  {
-    id: 'events',
-    label: 'Events & n8n',
-    route: '/events',
-    badge: 'SSE & Webhooks',
-    summary:
-      'Stream real-time server events (deployments, SSL renewals, security alerts) and forward them to n8n webhook endpoints.',
-    steps: [
-      'Register an n8n webhook URL to automate Slack/Telegram/email notifications whenever server events occur.',
-    ],
-    screenshot: '/screenshots/control-panel/event-bus-n8n.png',
-    screenshotAlt: 'Events and n8n webhook integration in VidexPulse Control Panel',
-  },
-  {
-    id: 'users-profile',
-    label: 'Users & My Profile',
-    route: '/users  |  /profile',
-    badge: 'RBAC & 2FA',
-    summary:
-      'Manage panel administrators, enforce mandatory TOTP 2FA, reset user passwords/2FA, and update your own password.',
-    steps: [
-      'In Users, create additional accounts, reset forgotten user passwords, or reset TOTP 2FA enrollment.',
-      'In My Profile, update your own password (requires Current Password + New Password).',
-    ],
-  },
-  {
-    id: 'settings',
-    label: 'Settings (Status, Firewall, Banned IPs, Shield)',
-    route: '/settings/*',
-    badge: 'Hardening',
-    summary:
-      'Control systemd services (Caddy, Nginx, Docker, CrowdSec), manage UFW/Firewalld rules, unban CrowdSec IPs, and harden SSH.',
-    steps: [
-      'Open Firewall Rules to allow or deny TCP/UDP ports.',
-      'Open Banned IPs to review and unban IPs blocked by CrowdSec IPS.',
-      'Open Security Shield to disable root SSH password login or audit SSH posture.',
     ],
   },
   {
@@ -298,6 +445,18 @@ const DOC_SECTIONS: PanelDocSection[] = [
     ],
     screenshot: '/screenshots/control-panel/browser-terminal.png',
     screenshotAlt: 'Browser Terminal and VidexPulse AI-Pilot in VidexPulse Control Panel',
+  },
+  {
+    id: 'users-profile',
+    label: 'Users & My Profile',
+    route: '/users  |  /profile',
+    badge: 'RBAC & 2FA',
+    summary:
+      'Manage panel administrators, enforce mandatory TOTP 2FA, reset user passwords/2FA, and update your own password.',
+    steps: [
+      'In Users, create additional accounts, reset forgotten user passwords, or reset TOTP 2FA enrollment.',
+      'In My Profile, update your own password (requires Current Password + New Password).',
+    ],
   },
 ];
 
@@ -320,20 +479,42 @@ function iconFor(id: string) {
       return <FolderOpen className="w-4 h-4" />;
     case 'ftp':
       return <UserPlus className="w-4 h-4" />;
-    case 'ssl':
-      return <Lock className="w-4 h-4" />;
-    case 'visitors':
-      return <Eye className="w-4 h-4" />;
+    case 'utilities-settings':
+      return <Settings className="w-4 h-4" />;
+    case 'server-status':
+      return <Server className="w-4 h-4" />;
+    case 'system-storage':
+      return <HardDrive className="w-4 h-4" />;
+    case 'restart-server':
+      return <RotateCw className="w-4 h-4" />;
+    case 'stop-server':
+      return <Power className="w-4 h-4" />;
+    case 'firewall':
+      return <Flame className="w-4 h-4" />;
+    case 'banned-ips':
+      return <Ban className="w-4 h-4" />;
+    case 'security-shield':
+      return <ShieldCheck className="w-4 h-4" />;
     case 'scanner':
       return <ScanSearch className="w-4 h-4" />;
-    case 'backups':
-      return <HardDriveUpload className="w-4 h-4" />;
+    case 'webserver-php':
+      return <ServerCog className="w-4 h-4" />;
+    case 'ssl':
+      return <Lock className="w-4 h-4" />;
+    case 'cron':
+      return <Clock className="w-4 h-4" />;
     case 'events':
       return <Activity className="w-4 h-4" />;
+    case 'backups':
+      return <HardDriveUpload className="w-4 h-4" />;
+    case 'self-upgrade':
+      return <ArrowUpCircle className="w-4 h-4" />;
+    case 'custom-brand':
+      return <Palette className="w-4 h-4" />;
+    case 'visitors':
+      return <Eye className="w-4 h-4" />;
     case 'users-profile':
       return <Users className="w-4 h-4" />;
-    case 'settings':
-      return <Settings className="w-4 h-4" />;
     default:
       return <Terminal className="w-4 h-4" />;
   }
@@ -438,12 +619,11 @@ export function ControlPanelDocsClient() {
 
               {sec.screenshot && (
                 <div className="pt-2">
-                  <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                    <img
+                  <div className="rounded-xl overflow-hidden bg-transparent">
+                    <ZoomableScreenshot
                       src={sec.screenshot}
                       alt={sec.screenshotAlt || sec.label}
-                      className="w-full h-auto object-cover"
-                      loading="lazy"
+                      priority={sec.id === 'sites'}
                     />
                   </div>
                 </div>

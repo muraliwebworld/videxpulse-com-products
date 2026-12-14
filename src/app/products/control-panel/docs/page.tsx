@@ -3,8 +3,6 @@ import { Server } from 'lucide-react';
 import { buildMetadata } from '@/lib/seo';
 import { ControlPanelDocsClient } from '@/components/ControlPanelDocsClient';
 
-export const dynamic = 'force-dynamic';
-
 export const metadata = buildMetadata({
   title: 'AI Web Hosting Control Panel Documentation — Menu-by-Menu Guide | VidexPulse',
   description:
