@@ -68,13 +68,29 @@ export default async function ControlPanelPage() {
         </p>
 
         <ControlPanelDownloadButton initialUser={user} latestBuild={latestBuild} />
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/products/control-panel/docs"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300 transition"
           >
             <span>Read Full Menu-by-Menu Documentation →</span>
           </Link>
+          <a
+            href="https://github.com/muraliwebworld/videxpulse-hosting-control-panel"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition"
+          >
+            <span>GitHub Repository ↗</span>
+          </a>
+          <a
+            href="https://github.com/muraliwebworld/videxpulse-hosting-control-panel/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-emerald-300 transition"
+          >
+            <span>GitHub Releases ↗</span>
+          </a>
         </div>
 
         <div className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/60 shadow-2xl">
@@ -130,6 +146,19 @@ export default async function ControlPanelPage() {
             <h3 className="text-sm font-semibold text-white mb-1">2. Run the One-Line Bootstrap Installer</h3>
             <p className="mb-2">SSH into your server as root/sudo and run:</p>
             <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-emerald-300 overflow-x-auto">{`curl -fsSL https://www.videxpulse.com/install-scripts/install.sh -o install.sh && sudo bash install.sh --with-nginx`}</pre>
+            <p className="mt-3 mb-2 text-slate-300">
+              Or install directly from{' '}
+              <a
+                href="https://github.com/muraliwebworld/videxpulse-hosting-control-panel/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-indigo-400 hover:underline"
+              >
+                GitHub Releases
+              </a>
+              :
+            </p>
+            <pre className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-indigo-300 overflow-x-auto">{`curl -fsSL https://github.com/muraliwebworld/videxpulse-hosting-control-panel/releases/latest/download/install.sh -o install.sh && sudo bash install.sh --with-nginx`}</pre>
             <p className="mt-2 text-slate-400">
               The installer automatically downloads the binary, verifies its SHA-256 checksum, and sets up Docker (<code className="text-indigo-300">videxpulse_net</code>), Caddy, optional Nginx, CrowdSec IPS, Trivy, UFW/Firewalld, SELinux booleans (AlmaLinux), and <code className="text-indigo-300">vxpanel.service</code>.
             </p>

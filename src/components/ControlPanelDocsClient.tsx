@@ -37,6 +37,7 @@ import {
 export interface PanelDocSection {
   id: string;
   label: string;
+  group?: 'AI & App Stacks' | 'Utilities and Settings';
   route: string;
   badge: string;
   summary: string;
@@ -65,7 +66,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'stacks-overview',
-    label: 'AI & App Stacks',
+    label: 'Overview',
+    group: 'AI & App Stacks',
     route: '/stacks',
     badge: 'Stack Hub',
     summary:
@@ -79,7 +81,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'stacks-custom',
-    label: 'AI & App Stacks → Custom Docker',
+    label: 'Custom Docker',
+    group: 'AI & App Stacks',
     route: '/stacks/custom',
     badge: 'Docker & GitHub',
     summary:
@@ -93,7 +96,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'stacks-wordpress',
-    label: 'AI & App Stacks → WordPress + Redis',
+    label: 'WordPress + Redis',
+    group: 'AI & App Stacks',
     route: '/stacks/wordpress',
     badge: 'Multi-Stack WP',
     summary:
@@ -108,7 +112,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'stacks-n8n',
-    label: 'AI & App Stacks → n8n Automation',
+    label: 'n8n Automation',
+    group: 'AI & App Stacks',
     route: '/stacks/n8n',
     badge: 'Workflow Engine',
     summary:
@@ -122,7 +127,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'stacks-ollama',
-    label: 'AI & App Stacks → Ollama Local AI',
+    label: 'Ollama Local AI',
+    group: 'AI & App Stacks',
     route: '/stacks/ollama',
     badge: 'Local LLM',
     summary:
@@ -136,7 +142,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'stacks-qdrant',
-    label: 'AI & App Stacks → Qdrant Vector DB',
+    label: 'Qdrant Vector DB',
+    group: 'AI & App Stacks',
     route: '/stacks/qdrant',
     badge: 'Vector Search',
     summary:
@@ -209,7 +216,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'utilities-settings',
-    label: 'Utilities & Settings',
+    label: 'Overview',
+    group: 'Utilities and Settings',
     route: '/settings',
     badge: 'Control Hub',
     summary:
@@ -222,7 +230,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'server-status',
-    label: 'Utilities & Settings → Server Status',
+    label: 'Server Status',
+    group: 'Utilities and Settings',
     route: '/settings/status',
     badge: 'Services',
     summary:
@@ -235,7 +244,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'system-storage',
-    label: 'Utilities & Settings → System & Storage',
+    label: 'System & Storage',
+    group: 'Utilities and Settings',
     route: '/settings/resources',
     badge: 'RAM & Disk',
     summary:
@@ -249,7 +259,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'restart-server',
-    label: 'Utilities & Settings → Restart Server',
+    label: 'Restart Server',
+    group: 'Utilities and Settings',
     route: '/settings/restart',
     badge: 'Power Control',
     summary:
@@ -262,7 +273,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'stop-server',
-    label: 'Utilities & Settings → Stop Server',
+    label: 'Stop Server',
+    group: 'Utilities and Settings',
     route: '/settings/stop',
     badge: 'Power Control',
     summary:
@@ -275,7 +287,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'firewall',
-    label: 'Utilities & Settings → Firewall Rules',
+    label: 'Firewall Rules',
+    group: 'Utilities and Settings',
     route: '/settings/firewall',
     badge: 'UFW / Firewalld',
     summary:
@@ -288,7 +301,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'banned-ips',
-    label: 'Utilities & Settings → Banned IPs',
+    label: 'Banned IPs',
+    group: 'Utilities and Settings',
     route: '/settings/banned',
     badge: 'CrowdSec IPS',
     summary:
@@ -301,7 +315,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'security-shield',
-    label: 'Utilities & Settings → Security Shield',
+    label: 'Security Shield',
+    group: 'Utilities and Settings',
     route: '/settings/shield',
     badge: 'SSH Hardening',
     summary:
@@ -314,7 +329,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'scanner',
-    label: 'Utilities & Settings → Vuln Scanner (Trivy)',
+    label: 'Vuln Scanner (Trivy)',
+    group: 'Utilities and Settings',
     route: '/scanner',
     badge: 'CVE & OS Audit',
     summary:
@@ -328,7 +344,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'webserver-php',
-    label: 'Utilities & Settings → Web Server & PHP',
+    label: 'Web Server & PHP',
+    group: 'Utilities and Settings',
     route: '/settings/webserver',
     badge: 'Nginx / Apache / PHP',
     summary:
@@ -341,7 +358,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'ssl',
-    label: 'Utilities & Settings → SSL Monitor',
+    label: 'SSL Monitor',
+    group: 'Utilities and Settings',
     route: '/ssl',
     badge: 'TLS & Custom Certs',
     summary:
@@ -354,7 +372,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'cron',
-    label: 'Utilities & Settings → Cron Jobs',
+    label: 'Cron Jobs',
+    group: 'Utilities and Settings',
     route: '/cron',
     badge: 'Scheduler',
     summary:
@@ -368,7 +387,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'events',
-    label: 'Utilities & Settings → Events & n8n',
+    label: 'Events & n8n',
+    group: 'Utilities and Settings',
     route: '/events',
     badge: 'SSE & Webhooks',
     summary:
@@ -382,7 +402,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'backups',
-    label: 'Utilities & Settings → Backups',
+    label: 'Backups',
+    group: 'Utilities and Settings',
     route: '/backups',
     badge: 'AES-256-GCM S3',
     summary:
@@ -395,7 +416,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'self-upgrade',
-    label: 'Utilities & Settings → Self Upgrade Notification',
+    label: 'Self Upgrade Notification',
+    group: 'Utilities and Settings',
     route: '/settings/upgrade',
     badge: '1-Click Update',
     summary:
@@ -409,7 +431,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
   },
   {
     id: 'custom-brand',
-    label: 'Utilities & Settings → Custom Brand',
+    label: 'Custom Brand',
+    group: 'Utilities and Settings',
     route: '/settings/brand',
     badge: 'White Label',
     summary:
@@ -541,7 +564,25 @@ export function ControlPanelDocsClient() {
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to AI Web Hosting Control Panel</span>
         </Link>
-        <div className="flex items-center gap-2 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+          <a
+            href="https://github.com/muraliwebworld/videxpulse-hosting-control-panel"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-slate-300 hover:text-white hover:underline"
+          >
+            GitHub Repo ↗
+          </a>
+          <span className="text-slate-600">•</span>
+          <a
+            href="https://github.com/muraliwebworld/videxpulse-hosting-control-panel/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-400 hover:text-emerald-300 hover:underline"
+          >
+            Releases ↗
+          </a>
+          <span className="text-slate-600">•</span>
           <Bot className="w-4 h-4 text-indigo-400" />
           <span>Panel Menu Documentation</span>
           <span className="text-slate-600">•</span>
@@ -559,77 +600,105 @@ export function ControlPanelDocsClient() {
             <div className="text-xs font-bold text-white">VidexPulse Control Panel</div>
             <div className="text-[11px] text-slate-400">Menu-by-Menu Guide</div>
           </div>
-          {DOC_SECTIONS.map((sec) => (
-            <button
-              key={sec.id}
-              type="button"
-              onClick={() => selectSection(sec.id)}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-left transition ${
-                activeId === sec.id
-                  ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-              }`}
-            >
-              {iconFor(sec.id)}
-              <span className="truncate">{sec.label}</span>
-            </button>
-          ))}
+          {DOC_SECTIONS.map((sec, idx) => {
+            const prevGroup = idx > 0 ? DOC_SECTIONS[idx - 1].group : undefined;
+            const showGroupHeader = sec.group && sec.group !== prevGroup;
+            return (
+              <React.Fragment key={sec.id}>
+                {showGroupHeader && (
+                  <div className="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-indigo-400 border-t border-slate-800/80 mt-2">
+                    {sec.group}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => selectSection(sec.id)}
+                  className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-xs font-medium text-left transition ${
+                    sec.group ? 'pl-5 pr-3' : 'px-3'
+                  } ${
+                    activeId === sec.id
+                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                >
+                  {iconFor(sec.id)}
+                  <span className="truncate">{sec.label}</span>
+                </button>
+              </React.Fragment>
+            );
+          })}
         </aside>
 
         <main className="flex-1 p-6 sm:p-8 space-y-6">
-          {DOC_SECTIONS.map((sec) => (
-            <section
-              key={sec.id}
-              id={`doc-${sec.id}`}
-              onMouseEnter={() => setActiveId(sec.id)}
-              className={`rounded-2xl border p-6 space-y-3 transition ${
-                activeId === sec.id
-                  ? 'bg-slate-900/90 border-indigo-500/40'
-                  : 'bg-slate-900/50 border-slate-800'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <span className="text-indigo-400">{iconFor(sec.id)}</span>
-                  <span>{sec.label}</span>
-                </h2>
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
-                    {sec.badge}
-                  </span>
-                  <code className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[11px] text-slate-300">
-                    {sec.route}
-                  </code>
-                </div>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{sec.summary}</p>
-
-              <ol className="list-decimal list-inside space-y-1.5 text-xs text-slate-300 leading-relaxed">
-                {sec.steps.map((step, i) => (
-                  <li key={i}>{step}</li>
-                ))}
-              </ol>
-
-              {sec.notes && (
-                <div className="text-[11px] text-indigo-300 bg-indigo-950/30 border border-indigo-500/20 rounded-lg px-3 py-2">
-                  <strong>Tip:</strong> {sec.notes}
-                </div>
-              )}
-
-              {sec.screenshot && (
-                <div className="pt-2">
-                  <div className="rounded-xl overflow-hidden bg-transparent">
-                    <ZoomableScreenshot
-                      src={sec.screenshot}
-                      alt={sec.screenshotAlt || sec.label}
-                      priority={sec.id === 'sites'}
-                    />
+          {DOC_SECTIONS.map((sec, idx) => {
+            const prevGroup = idx > 0 ? DOC_SECTIONS[idx - 1].group : undefined;
+            const showGroupHeader = sec.group && sec.group !== prevGroup;
+            return (
+              <React.Fragment key={sec.id}>
+                {showGroupHeader && (
+                  <div className="pt-2 pb-1 border-b border-slate-800">
+                    <h2 className="text-base font-bold text-indigo-300 tracking-wide">
+                      {sec.group}
+                    </h2>
                   </div>
-                </div>
-              )}
-            </section>
-          ))}
+                )}
+                <section
+                  id={`doc-${sec.id}`}
+                  onMouseEnter={() => setActiveId(sec.id)}
+                  className={`rounded-2xl border p-6 space-y-3 transition ${
+                    activeId === sec.id
+                      ? 'bg-slate-900/90 border-indigo-500/40'
+                      : 'bg-slate-900/50 border-slate-800'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                      <span className="text-indigo-400">{iconFor(sec.id)}</span>
+                      <span>
+                        {sec.group && sec.label === 'Overview'
+                          ? `${sec.group} — Overview`
+                          : sec.label}
+                      </span>
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
+                        {sec.badge}
+                      </span>
+                      <code className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[11px] text-slate-300">
+                        {sec.route}
+                      </code>
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{sec.summary}</p>
+
+                  <ol className="list-decimal list-inside space-y-1.5 text-xs text-slate-300 leading-relaxed">
+                    {sec.steps.map((step, i) => (
+                      <li key={i}>{step}</li>
+                    ))}
+                  </ol>
+
+                  {sec.notes && (
+                    <div className="text-[11px] text-indigo-300 bg-indigo-950/30 border border-indigo-500/20 rounded-lg px-3 py-2">
+                      <strong>Tip:</strong> {sec.notes}
+                    </div>
+                  )}
+
+                  {sec.screenshot && (
+                    <div className="pt-2">
+                      <div className="rounded-xl overflow-hidden bg-transparent">
+                        <ZoomableScreenshot
+                          src={sec.screenshot}
+                          alt={sec.screenshotAlt || sec.label}
+                          priority={sec.id === 'sites'}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </section>
+              </React.Fragment>
+            );
+          })}
         </main>
       </div>
     </div>
