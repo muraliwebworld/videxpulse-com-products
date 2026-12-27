@@ -1,4 +1,4 @@
-FROM node:24-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 
 WORKDIR /app
 
@@ -8,7 +8,7 @@ RUN npm install
 COPY . .
 RUN mkdir -p /app/public && npm run build
 
-FROM node:24-alpine AS runner
+FROM node:26.15.1-alpine AS runner
 
 RUN apk update && apk upgrade --no-cache && apk add --no-cache curl
 
