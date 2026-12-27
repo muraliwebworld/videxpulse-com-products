@@ -20,6 +20,7 @@ import {
   HardDriveUpload,
   Layers,
   Lock,
+  Mail,
   Palette,
   Power,
   RotateCw,
@@ -27,6 +28,7 @@ import {
   Server,
   ServerCog,
   Settings,
+  Shield,
   ShieldCheck,
   Terminal,
   UserCircle,
@@ -52,15 +54,16 @@ const DOC_SECTIONS: PanelDocSection[] = [
     id: 'sites',
     label: 'Websites & Proxy',
     route: '/sites',
-    badge: 'Dual Proxy',
+    badge: 'Caddy or Nginx Choice',
     summary:
-      'Map public domains to internal Docker containers or native application ports with automatic HTTPS via Caddy Auto-SSL or Nginx, plus per-domain Redirects/Rewrites and Nginx/Apache tuning.',
+      'The first free Go web control panel where you can choose Caddy or Nginx per website according to your needs. Map public domains to internal Docker containers or native application ports with automatic HTTPS via Caddy Auto-SSL (HTTP/3) or atomic Nginx vhosts, plus per-domain WAF controls, Redirects/Rewrites, and custom Nginx/Apache directives.',
     steps: [
       'Point your domain DNS A record to your VPS public IPv4 address.',
-      'Select a Stack / App Category (n8n, WordPress, phpMyAdmin, Custom Docker, Qdrant, Ollama, Native Apps) and choose your deployed instance or custom port.',
+      'Select a Stack / App Category (n8n, WordPress, phpMyAdmin, Custom Docker, Qdrant, Ollama, Native Apps), choose your deployed instance or custom port, and select your preferred Proxy Engine: Caddy (Auto-SSL + HTTP/3) or Nginx (atomic nginx -t vhosts behind Caddy edge TLS).',
+      'Click WAF on any site row to configure Detection Only / Blocking / Off mode, paranoia level (1–4), application profile (Generic, WordPress, SPA + JSON API), and structured rule exclusions—powered by Coraza-Caddy or ModSecurity v3.',
       'Use Redirects to configure 301/302 redirects and internal rewrites, or Settings to tune client_max_body_size, timeouts, gzip, security headers, and custom Nginx/Apache directives.',
     ],
-    notes: 'Access and Error log modals include a Clear Log button to truncate log files directly.',
+    notes: 'For WordPress + React setups under a subpath (e.g. /management/), place proxy_redirect /management/ rules above proxy_redirect /. Access and Error log modals include a Clear Log button for Nginx sites (Caddy logs remain in systemd journald).',
     screenshot: '/screenshots/control-panel/vxpanel-websites-proxy.png',
     screenshotAlt: 'Websites and Reverse Proxy management in VidexPulse Control Panel',
   },
@@ -101,12 +104,14 @@ const DOC_SECTIONS: PanelDocSection[] = [
     route: '/stacks/wordpress',
     badge: 'Multi-Stack WP',
     summary:
-      'Deploy one or multiple isolated WordPress 6 (PHP 8.3) + MariaDB 11.4 + Redis 7 object-cache stacks, each on its own localhost port.',
+      'Deploy one or multiple isolated WordPress 6 (PHP 8.3) + MariaDB 11.4 + Redis 7 object-cache stacks, each on its own localhost port—with an optional Low-RAM Shared MariaDB & Redis mode.',
     steps: [
       'Enter a unique Stack Name (e.g. wp-site2), unique Host Port (e.g. 8081, 8082), and optional custom DB Name, DB User, and DB Password.',
+      'Keep "Use shared MariaDB & Redis (Low RAM)" checked to share vxpanel_mariadb and vxpanel_redis across multiple WordPress sites and cut memory usage dramatically on smaller VPS plans.',
       'Watch the live deployment progress bar while MariaDB, Redis, and WordPress initialize.',
-      'Map your domain in Websites & Proxy to 127.0.0.1:<host_port>. The mapped domain badge appears automatically on the stack card.',
+      'Map your domain in Websites & Proxy (choose Caddy or Nginx) to 127.0.0.1:<host_port>. The mapped domain badge appears automatically on the stack card.',
     ],
+    notes: 'All WordPress DB hostnames use unique stack-prefixed DNS names (e.g. <stack>-db-1:3306) so multi-stack deployments never collide on videxpulse_net. Low-RAM MariaDB flags are enabled by default.',
     screenshot: '/screenshots/control-panel/wordpress-redis-stacks.png',
     screenshotAlt: 'WordPress and Redis multi-stack management in VidexPulse Control Panel',
   },
@@ -180,6 +185,8 @@ const DOC_SECTIONS: PanelDocSection[] = [
     steps: [
       'Select any running MariaDB container from the dropdown to create standalone or Native App databases.',
       'Click Deploy phpMyAdmin to start phpMyAdmin on 127.0.0.1:8088, map a domain under Websites & Proxy → phpMyAdmin, or stop it anytime with Stop phpMyAdmin.',
+      'Use Edit Password to update DB user credentials (passwords are passed via stdin/MYSQL_PWD and synced into matching stack docker-compose.yml files automatically).',
+      'Expand the "Large SQL Import / Increase 6 MB Limit (CLI)" tip box inside Databases for copyable CLI commands to import SQL backups larger than 6 MB or raise the upload limit.',
       'Use Delete on standalone databases (WordPress stack databases are removed automatically when deleting their parent stack).',
     ],
     screenshot: '/screenshots/control-panel/mariadb.png',
@@ -193,7 +200,7 @@ const DOC_SECTIONS: PanelDocSection[] = [
     summary:
       'Browse, edit, upload, unzip, compress to ZIP, download, and update Unix permissions (chmod) for website files and Docker stack assets.',
     steps: [
-      'Click Upload & Unzip to upload a .zip archive and extract it directly into a target folder, or click Extract on any existing .zip file.',
+      'Click Upload & Unzip to upload a .zip archive (supports up to 100,000 files / 4 GiB total with symlink-escape protection) and extract it directly into a target folder, or click Extract on any existing .zip file.',
       'Select multiple files/folders via checkboxes and click Compress to ZIP, then click Download to save the archive.',
       'Click any file or folder permission badge (e.g. 0644 / 0755) to modify permissions recursively or per-item.',
     ],
@@ -213,6 +220,22 @@ const DOC_SECTIONS: PanelDocSection[] = [
     ],
     screenshot: '/screenshots/control-panel/ftp-account.png',
     screenshotAlt: 'FTP Users management in VidexPulse Control Panel',
+  },
+  {
+    id: 'mail',
+    label: 'Email & Webmail',
+    route: '/mail',
+    badge: 'Postfix + Dovecot + Roundcube',
+    summary:
+      'Full self-hosted email hosting with Postfix (SMTP/SMTPS/Submission), Dovecot (IMAP/POP3), and Roundcube Webmail—supporting both Debian/Ubuntu (apt-get) and AlmaLinux/RHEL (dnf).',
+    steps: [
+      'Click Install Mail Stack to install and configure Postfix, Dovecot, IPv4/IPv6-safe inet_protocols, Submission (587) & SMTPS (465), CrowdSec mail collections (crowdsecurity/linux, postfix, dovecot), and firewall rules.',
+      'Create email accounts (user@domain.com) with strong passwords and quotas; mailbox ownership (vmail 5000:5000) and /etc/dovecot/users permissions (root:dovecot 640) are synced automatically.',
+      'Issue and bind an automatic Let\'s Encrypt SSL certificate for mail.<domain> from the Mail SSL action so external mail clients and WordPress SMTP verify TLS cleanly.',
+      'Click Deploy Roundcube Webmail to launch Roundcube with a persistent SQLite volume (vxpanel_roundcube_db) and auto-mapped HTTPS domain, then launch it anytime with the Open Webmail button.',
+      'Follow the built-in External Integration Guide & DNS Records table (MX, SPF, DKIM, DMARC, SMTP 587/465, IMAP 993, POP3 995) to connect WordPress (WP Mail SMTP), Outlook, Apple Mail, or external web apps.',
+    ],
+    notes: 'Local Docker WordPress containers and Roundcube can send via Postfix port 587 without opening external ens3 mail ports. Open ports 25, 465, 587, 993, and 995 in your cloud firewall only if you receive external emails or connect external mail clients.',
   },
   {
     id: 'utilities-settings',
@@ -306,12 +329,29 @@ const DOC_SECTIONS: PanelDocSection[] = [
     route: '/settings/banned',
     badge: 'CrowdSec IPS',
     summary:
-      'Inspect IP addresses automatically blocked by CrowdSec IPS or manually block/unban IPs.',
+      'Inspect IP addresses automatically blocked by CrowdSec IPS (full IP, origin, reason/scenario, and duration) or manually block/unban IPs. Also includes a toggle to disable or enable the legacy fail2ban-server service to save RAM.',
     steps: [
-      'Review active CrowdSec ban decisions and unban false-positive IP addresses in one click.',
+      'Review active CrowdSec ban decisions with full origin and duration details, and unban false-positive IP addresses in one click.',
+      'Use the Legacy Fail2Ban Service card to disable fail2ban-server when using CrowdSec IPS as your primary intrusion prevention engine.',
     ],
     screenshot: '/screenshots/control-panel/ban-ipaddress.png',
     screenshotAlt: 'Banned IPs management in VidexPulse Control Panel',
+  },
+  {
+    id: 'waf',
+    label: 'Web Firewall (WAF)',
+    group: 'Utilities and Settings',
+    route: '/settings/waf',
+    badge: 'Coraza + ModSecurity v3',
+    summary:
+      'Dual-engine OWASP Core Rule Set (CRS) v4 Web Application Firewall protecting BOTH Caddy-backed sites (via coraza-caddy/v2) and Nginx-backed sites (via ModSecurity v3) with zero double-scanning.',
+    steps: [
+      'For Caddy sites, click Install / Re-install Coraza (Caddy) to install the verified Caddy + coraza-caddy/v2 binary (embedded OWASP CRS v4, automatic backup & rollback, and cap_net_bind_service preserved).',
+      'For Nginx sites, click Install ModSecurity + OWASP CRS (supports Debian/Ubuntu apt-get and AlmaLinux/RHEL dnf with automatic ModSecurity-nginx dynamic module build fallback).',
+      'Configure each website under Websites & Proxy → WAF: start in Detection Only with the matching Application Profile (Generic, WordPress, or SPA + JSON API), review events, and click + Exclude for any false positives (e.g. rule 933120 on /wp-admin/ or /management/wp-admin/) before enabling Blocking mode.',
+      'Monitor live events in Recent WAF Events (sorted newest-first, 20 entries per page, with domain/action filters and a Clear Logs dropdown for 1d/7d/30d/All). Background sync runs every 60 seconds with copytruncate logrotate rules for both engines.',
+    ],
+    notes: 'Keep your control panel domain itself in Detection Only or Off—File Manager paths and admin APIs legitimately trigger rules like 930120. Use the optional copyable dnf versionlock / apt-mark hold commands shown in the UI if you want OS upgrades to leave your Coraza-enabled Caddy binary pinned.',
   },
   {
     id: 'security-shield',
@@ -502,6 +542,10 @@ function iconFor(id: string) {
       return <FolderOpen className="w-4 h-4" />;
     case 'ftp':
       return <UserPlus className="w-4 h-4" />;
+    case 'mail':
+      return <Mail className="w-4 h-4" />;
+    case 'waf':
+      return <Shield className="w-4 h-4" />;
     case 'utilities-settings':
       return <Settings className="w-4 h-4" />;
     case 'server-status':
